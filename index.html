@@ -72,7 +72,11 @@
       border: 1px solid #34445d;
     }
     .stat strong { display: block; font-size: 23px; margin-top: 10px; }
-    #message { color: #65eee4; line-height: 1.5; }
+    #message, #forgotMessage, #passwordMessage {
+      color: #65eee4;
+      line-height: 1.5;
+    }
+    a { color: #65eee4; }
     footer { text-align: center; padding: 25px; color: #8494aa; font-size: 12px; }
   </style>
 </head>
@@ -87,6 +91,7 @@
 </header>
 
 <main>
+  <!-- LOGIN -->
   <section id="loginSection" class="panel">
     <h2>Welcome to Ajahib</h2>
     <p class="muted">Sign in to access your business management workspace.</p>
@@ -97,9 +102,57 @@
       <button id="loginBtn" type="submit">Sign in</button>
     </form>
 
+    <p><a href="#" id="forgotPasswordLink">Forgot password?</a></p>
     <p id="message" role="status"></p>
   </section>
 
+  <!-- FORGOT PASSWORD -->
+  <section id="forgotSection" class="panel hidden">
+    <h2>Reset your password</h2>
+    <p class="muted">
+      Enter your account email. We will send you a secure password-reset link.
+    </p>
+
+    <form id="forgotForm">
+      <input id="resetEmail" type="email" placeholder="Email address" required>
+      <button id="sendResetBtn" type="submit">Send reset link</button>
+      <button type="button" id="backToLoginBtn" class="secondary">
+        Back to sign in
+      </button>
+    </form>
+
+    <p id="forgotMessage" role="status"></p>
+  </section>
+
+  <!-- SET NEW PASSWORD -->
+  <section id="newPasswordSection" class="panel hidden">
+    <h2>Choose a new password</h2>
+    <p class="muted">
+      Enter your new password twice to confirm it.
+    </p>
+
+    <form id="newPasswordForm">
+      <input
+        id="newPassword"
+        type="password"
+        placeholder="New password (at least 8 characters)"
+        minlength="8"
+        required
+      >
+      <input
+        id="confirmPassword"
+        type="password"
+        placeholder="Confirm new password"
+        minlength="8"
+        required
+      >
+      <button id="savePasswordBtn" type="submit">Save new password</button>
+    </form>
+
+    <p id="passwordMessage" role="status"></p>
+  </section>
+
+  <!-- DASHBOARD -->
   <section id="dashboardSection" class="hidden">
     <div class="panel">
       <h2>Business Dashboard</h2>
@@ -147,24 +200,50 @@
   );
 
   const loginSection = document.getElementById("loginSection");
+  const forgotSection = document.getElementById("forgotSection");
+  const newPasswordSection = document.getElementById("newPasswordSection");
   const dashboardSection = document.getElementById("dashboardSection");
   const message = document.getElementById("message");
   const logoutBtn = document.getElementById("logoutBtn");
 
-  function showDashboard(user) {
+  function hideAuthPanels() {
     loginSection.classList.add("hidden");
+    forgotSection.classList.add("hidden");
+    newPasswordSection.classList.add("hidden");
+  }
+
+  function showLogin() {
+    dashboardSection.classList.add("hidden");
+    hideAuthPanels();
+    loginSection.classList.remove("hidden");
+    logoutBtn.classList.add("hidden");
+  }
+
+  function showForgotPassword() {
+    dashboardSection.classList.add("hidden");
+    hideAuthPanels();
+    forgotSection.classList.remove("hidden");
+    logoutBtn.classList.add("hidden");
+    document.getElementById("forgotMessage").textContent = "";
+  }
+
+  function showNewPassword() {
+    dashboardSection.classList.add("hidden");
+    hideAuthPanels();
+    newPasswordSection.classList.remove("hidden");
+    logoutBtn.classList.add("hidden");
+    document.getElementById("passwordMessage").textContent = "";
+  }
+
+  function showDashboard(user) {
+    hideAuthPanels();
     dashboardSection.classList.remove("hidden");
     logoutBtn.classList.remove("hidden");
     document.getElementById("userEmail").textContent =
       "Signed in as: " + user.email;
   }
 
-  function showLogin() {
-    dashboardSection.classList.add("hidden");
-    loginSection.classList.remove("hidden");
-    logoutBtn.classList.add("hidden");
-  }
-
+  // NORMAL SIGN IN
   document.getElementById("loginForm").addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -191,6 +270,90 @@
     showDashboard(data.user);
   });
 
+  // OPEN FORGOT PASSWORD SCREEN
+  document.getElementById("forgotPasswordLink").addEventListener("click", (event) => {
+    event.preventDefault();
+    showForgotPassword();
+  });
+
+  // RETURN TO LOGIN
+  document.getElementById("backToLoginBtn").addEventListener("click", () => {
+    showLogin();
+  });
+
+  // SEND PASSWORD RESET EMAIL
+  document.getElementById("forgotForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const button = document.getElementById("sendResetBtn");
+    const status = document.getElementById("forgotMessage");
+    const email = document.getElementById("resetEmail").value.trim();
+
+    button.disabled = true;
+    status.textContent = "Sending reset email...";
+
+    const redirectTo = window.location.origin + window.location.pathname;
+
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+      redirectTo
+    });
+
+    button.disabled = false;
+
+    if (error) {
+      status.textContent = "Could not send reset email: " + error.message;
+      return;
+    }
+
+    status.textContent =
+      "If an account exists for this email, a password-reset link has been sent. Check your inbox and spam folder.";
+  });
+
+  // SAVE NEW PASSWORD
+  document.getElementById("newPasswordForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const button = document.getElementById("savePasswordBtn");
+    const status = document.getElementById("passwordMessage");
+    const password = document.getElementById("newPassword").value;
+    const confirmation = document.getElementById("confirmPassword").value;
+
+    if (password.length < 8) {
+      status.textContent = "Use a password with at least 8 characters.";
+      return;
+    }
+
+    if (password !== confirmation) {
+      status.textContent = "The passwords do not match. Please try again.";
+      return;
+    }
+
+    button.disabled = true;
+    status.textContent = "Updating your password...";
+
+    const { error } = await supabaseClient.auth.updateUser({
+      password: password
+    });
+
+    button.disabled = false;
+
+    if (error) {
+      status.textContent = "Password update failed: " + error.message;
+      return;
+    }
+
+    document.getElementById("newPasswordForm").reset();
+
+    status.textContent = "Your password has been updated successfully.";
+
+    await supabaseClient.auth.signOut();
+
+    showLogin();
+    message.textContent =
+      "Password updated successfully. Please sign in with your new password.";
+  });
+
+  // SIGN OUT
   logoutBtn.addEventListener("click", async () => {
     const { error } = await supabaseClient.auth.signOut();
 
@@ -202,6 +365,14 @@
     showLogin();
   });
 
+  // DETECT PASSWORD RECOVERY EVENT
+  supabaseClient.auth.onAuthStateChange((event) => {
+    if (event === "PASSWORD_RECOVERY") {
+      showNewPassword();
+    }
+  });
+
+  // CHECK EXISTING SESSION
   async function checkSession() {
     const { data, error } = await supabaseClient.auth.getSession();
 
@@ -211,7 +382,11 @@
     }
 
     if (data.session) {
-      showDashboard(data.session.user);
+      if (window.location.hash.includes("type=recovery")) {
+        showNewPassword();
+      } else {
+        showDashboard(data.session.user);
+      }
     } else {
       showLogin();
     }
