@@ -6,394 +6,1602 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101827">
   <title>Ajahib Business Manager</title>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #131e30;
+      --panel2: #19263a;
+      --line: #26364c;
+      --text: #edf4ff;
+      --muted: #9aabc1;
+      --cyan: #65eee4;
+      --purple: #9293ff;
+      --green: #50d6a0;
+      --red: #ff7777;
+      --radius: 16px;
+    }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
+      background: var(--bg);
+      color: var(--text);
       font-family: Arial, sans-serif;
-      background: #101827;
-      color: #f1f5f9;
+      min-height: 100vh;
     }
-    header {
-      padding: 20px;
-      background: #172337;
-      border-bottom: 1px solid #29384e;
+
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+
+    .auth-wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      background:
+        radial-gradient(circle at 15% 15%, #253c59 0, transparent 35%),
+        radial-gradient(circle at 85% 85%, #30284f 0, transparent 35%),
+        var(--bg);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(19, 30, 48, .96);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 30px;
+      box-shadow: 0 20px 70px #0005;
+    }
+
+    .brand-mark {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      color: #07151a;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      font-size: 25px;
+      font-weight: 900;
+      margin-bottom: 18px;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    .auth-card h1 { font-size: 25px; margin-bottom: 7px; }
+    .muted { color: var(--muted); }
+
+    .auth-card label, .field label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 15px 0 7px;
+    }
+
+    input, textarea {
+      width: 100%;
+      color: var(--text);
+      background: #0d1727;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 13px 14px;
+      outline: none;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px #65eee41a;
+    }
+
+    textarea { resize: vertical; min-height: 80px; }
+
+    .primary-btn, .secondary-btn, .small-btn {
+      border: 0;
+      border-radius: 11px;
+      padding: 12px 16px;
+      font-weight: 700;
+    }
+
+    .primary-btn {
+      background: linear-gradient(110deg, var(--cyan), #9cafff);
+      color: #07151a;
+    }
+
+    .primary-btn:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      background: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .small-btn {
+      padding: 8px 11px;
+      font-size: 12px;
+      background: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .full { width: 100%; margin-top: 18px; }
+
+    .text-btn {
+      background: none;
+      border: 0;
+      color: var(--cyan);
+      padding: 12px 0 0;
+    }
+
+    .status {
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-top: 13px;
+      background: #19283b;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+
+    .status.success { color: var(--green); }
+    .status.error { color: var(--red); }
+
+    .app { min-height: 100vh; }
+
+    .topbar {
+      min-height: 72px;
       display: flex;
+      align-items: center;
       justify-content: space-between;
+      gap: 14px;
+      padding: 13px 22px;
+      background: #101b2b;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
       align-items: center;
       gap: 12px;
     }
-    .brand { font-size: 20px; font-weight: bold; color: #65eee4; }
-    .tagline { color: #a9b7ca; font-size: 12px; margin-top: 5px; }
-    main { max-width: 1000px; margin: auto; padding: 22px; }
-    .panel {
-      background: #172337;
-      border: 1px solid #29384e;
-      border-radius: 14px;
-      padding: 22px;
-      margin: 20px 0;
-    }
-    h2 { margin-top: 0; }
-    input {
-      display: block;
-      width: 100%;
-      padding: 14px;
-      margin: 12px 0;
-      border: 1px solid #40516a;
-      border-radius: 9px;
-      background: #101827;
-      color: white;
-      font-size: 16px;
-    }
-    button {
-      border: 0;
-      border-radius: 9px;
-      padding: 13px 18px;
-      background: #65eee4;
-      color: #10202a;
-      font-weight: bold;
-      cursor: pointer;
-      margin: 5px 5px 5px 0;
-    }
-    button.secondary { background: #34445d; color: white; }
-    button:disabled { opacity: .6; cursor: wait; }
-    .muted { color: #a9b7ca; line-height: 1.6; }
-    .hidden { display: none !important; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 14px;
-    }
-    .stat {
-      background: #202f45;
-      padding: 18px;
+
+    .brand .brand-mark {
+      width: 42px;
+      height: 42px;
+      margin: 0;
       border-radius: 12px;
-      border: 1px solid #34445d;
+      font-size: 20px;
     }
-    .stat strong { display: block; font-size: 23px; margin-top: 10px; }
-    #message, #forgotMessage, #passwordMessage {
-      color: #65eee4;
+
+    .brand-name { font-weight: 800; letter-spacing: .4px; }
+    .brand-sub { color: var(--muted); font-size: 11px; margin-top: 4px; }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-email {
+      color: var(--muted);
+      font-size: 12px;
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 235px minmax(0, 1fr);
+      min-height: calc(100vh - 72px);
+    }
+
+    .sidebar {
+      padding: 22px 14px;
+      background: #101a29;
+      border-right: 1px solid var(--line);
+    }
+
+    .side-label {
+      color: #71849e;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      padding: 12px 12px 9px;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #b5c4d8;
+      border-radius: 11px;
+      padding: 12px;
+      margin: 3px 0;
+      font-size: 13px;
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      color: var(--cyan);
+      background: #1b2d40;
+      border-color: #2b4858;
+    }
+
+    .nav-icon {
+      width: 23px;
+      text-align: center;
+      font-size: 17px;
+    }
+
+    .sidebar-note {
+      margin: 25px 8px 0;
+      padding: 13px;
+      background: #17263a;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    main { padding: 28px; min-width: 0; }
+
+    .page-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 15px;
+      margin-bottom: 24px;
+    }
+
+    .page-heading h1 {
+      font-size: 25px;
+      margin-bottom: 7px;
+    }
+
+    .page-heading p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 0;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card, .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    .stat-card { padding: 19px; }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 27px;
+      font-weight: 800;
+      margin: 12px 0 5px;
+    }
+
+    .stat-hint { font-size: 11px; color: #8195ad; }
+
+    .panel { padding: 20px; margin-bottom: 18px; }
+
+    .panel-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 17px;
+    }
+
+    .panel-heading h2 {
+      font-size: 17px;
+      margin: 0;
+    }
+
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 13px;
+    }
+
+    .module-card {
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 17px;
+      text-align: left;
+      color: var(--text);
+      min-height: 112px;
+    }
+
+    .module-card:hover { border-color: var(--cyan); }
+    .module-card .module-icon { font-size: 23px; }
+    .module-card strong { display: block; margin: 11px 0 5px; font-size: 13px; }
+    .module-card small { color: var(--muted); font-size: 10px; }
+
+    .customer-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(270px, .85fr);
+      gap: 17px;
+      align-items: start;
+    }
+
+    .customer-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 13px;
+    }
+
+    .field.full-width { grid-column: 1 / -1; }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .search-row input { flex: 1; min-width: 0; }
+
+    .customer-list {
+      display: grid;
+      gap: 9px;
+      max-height: 600px;
+      overflow-y: auto;
+    }
+
+    .customer-item {
+      width: 100%;
+      text-align: left;
+      padding: 13px;
+      background: #101b2b;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    .customer-item:hover, .customer-item.selected {
+      border-color: var(--cyan);
+      background: #172b3b;
+    }
+
+    .customer-item strong { display: block; font-size: 13px; }
+    .customer-item small { color: var(--muted); display: block; margin-top: 5px; }
+
+    .empty {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--muted);
+      font-size: 13px;
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+    }
+
+    .detail-name { font-size: 19px; margin-bottom: 6px; }
+    .detail-meta { color: var(--muted); font-size: 12px; line-height: 1.8; }
+
+    .debt-box {
+      background: #102b2b;
+      border: 1px solid #28504e;
+      border-radius: 13px;
+      padding: 16px;
+      margin: 16px 0;
+    }
+
+    .debt-box .amount {
+      font-size: 25px;
+      font-weight: 800;
+      color: var(--cyan);
+      margin-top: 8px;
+    }
+
+    .history-item {
+      padding: 13px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .history-item:last-child { border-bottom: 0; }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .history-bottom {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 7px;
       line-height: 1.5;
     }
-    a { color: #65eee4; }
-    footer { text-align: center; padding: 25px; color: #8494aa; font-size: 12px; }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 20px;
+      font-size: 10px;
+      background: #23364b;
+      color: #c5d7ea;
+    }
+
+    .pill.green { color: var(--green); background: #173a35; }
+
+    .notice {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+      padding: 12px;
+      background: #17263a;
+      border-radius: 10px;
+      margin-top: 12px;
+    }
+
+    .mobile-nav { display: none; }
+
+    @media (max-width: 900px) {
+      .module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .customer-layout { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 650px) {
+      .topbar { padding: 11px 14px; }
+      .brand-sub, .user-email { display: none; }
+      .layout { display: block; }
+      .sidebar { display: none; }
+      main { padding: 19px 14px 90px; }
+      .overview-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .stat-card { padding: 14px; }
+      .stat-value { font-size: 22px; }
+      .module-grid { gap: 9px; }
+      .module-card { padding: 13px; min-height: 105px; }
+      .page-heading h1 { font-size: 22px; }
+      .customer-form-grid { grid-template-columns: 1fr; }
+      .field.full-width { grid-column: auto; }
+
+      .mobile-nav {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 20;
+        background: #101b2b;
+        border-top: 1px solid var(--line);
+        justify-content: space-around;
+        padding: 9px 5px calc(9px + env(safe-area-inset-bottom));
+      }
+
+      .mobile-nav button {
+        background: none;
+        border: 0;
+        color: var(--muted);
+        font-size: 10px;
+        padding: 5px;
+      }
+
+      .mobile-nav button span {
+        display: block;
+        font-size: 18px;
+        margin-bottom: 4px;
+      }
+    }
   </style>
 </head>
+
 <body>
 
-<header>
-  <div>
-    <div class="brand">AJAHIB</div>
-    <div class="tagline">One business. Multiple branches. Complete control.</div>
-  </div>
-  <button id="logoutBtn" class="secondary hidden">Sign out</button>
-</header>
-
-<main>
   <!-- LOGIN -->
-  <section id="loginSection" class="panel">
-    <h2>Welcome to Ajahib</h2>
-    <p class="muted">Sign in to access your business management workspace.</p>
+  <div id="authArea" class="auth-wrap">
+    <section id="loginPanel" class="auth-card">
+      <div class="brand-mark">A</div>
+      <h1>Ajahib Business</h1>
+      <p class="muted">Business management system · Bulchiinsa daldalaa</p>
 
-    <form id="loginForm">
-      <input id="email" type="email" placeholder="Email address" required>
-      <input id="password" type="password" placeholder="Password" required>
-      <button id="loginBtn" type="submit">Sign in</button>
-    </form>
+      <form id="loginForm">
+        <label>Email address / Imeelii</label>
+        <input id="loginEmail" type="email" required autocomplete="email"
+          placeholder="Enter your email">
 
-    <p><a href="#" id="forgotPasswordLink">Forgot password?</a></p>
-    <p id="message" role="status"></p>
-  </section>
+        <label>Password / Jecha icciitii</label>
+        <input id="loginPassword" type="password" required
+          autocomplete="current-password" placeholder="Enter your password">
 
-  <!-- FORGOT PASSWORD -->
-  <section id="forgotSection" class="panel hidden">
-    <h2>Reset your password</h2>
-    <p class="muted">
-      Enter your account email. We will send you a secure password-reset link.
-    </p>
+        <button class="primary-btn full" type="submit" id="loginBtn">
+          Sign in / Seeni
+        </button>
+      </form>
 
-    <form id="forgotForm">
-      <input id="resetEmail" type="email" placeholder="Email address" required>
-      <button id="sendResetBtn" type="submit">Send reset link</button>
-      <button type="button" id="backToLoginBtn" class="secondary">
-        Back to sign in
+      <button class="text-btn" id="forgotLink" type="button">
+        Forgot password? / Jecha icciitii dagattee?
       </button>
-    </form>
+      <div id="loginStatus" class="status hidden"></div>
+    </section>
 
-    <p id="forgotMessage" role="status"></p>
-  </section>
+    <!-- FORGOT PASSWORD -->
+    <section id="forgotPanel" class="auth-card hidden">
+      <div class="brand-mark">A</div>
+      <h1>Reset password</h1>
+      <p class="muted">Enter your registered email address. We will send you a recovery link.</p>
 
-  <!-- SET NEW PASSWORD -->
-  <section id="newPasswordSection" class="panel hidden">
-    <h2>Choose a new password</h2>
-    <p class="muted">
-      Enter your new password twice to confirm it.
-    </p>
+      <form id="forgotForm">
+        <label>Email address / Imeelii</label>
+        <input id="forgotEmail" type="email" required placeholder="Your registered email">
+        <button class="primary-btn full" type="submit" id="forgotBtn">
+          Send recovery link
+        </button>
+      </form>
 
-    <form id="newPasswordForm">
-      <input
-        id="newPassword"
-        type="password"
-        placeholder="New password (at least 8 characters)"
-        minlength="8"
-        required
-      >
-      <input
-        id="confirmPassword"
-        type="password"
-        placeholder="Confirm new password"
-        minlength="8"
-        required
-      >
-      <button id="savePasswordBtn" type="submit">Save new password</button>
-    </form>
+      <button class="text-btn" id="backToLogin" type="button">← Back to login</button>
+      <div id="forgotStatus" class="status hidden"></div>
+    </section>
 
-    <p id="passwordMessage" role="status"></p>
-  </section>
+    <!-- SET NEW PASSWORD -->
+    <section id="newPasswordPanel" class="auth-card hidden">
+      <div class="brand-mark">A</div>
+      <h1>Create new password</h1>
+      <p class="muted">Choose a new password with at least 8 characters.</p>
 
-  <!-- DASHBOARD -->
-  <section id="dashboardSection" class="hidden">
-    <div class="panel">
-      <h2>Business Dashboard</h2>
-      <p class="muted">Welcome! You are signed in to Ajahib Business Manager.</p>
-      <p id="userEmail" class="muted"></p>
-    </div>
+      <form id="newPasswordForm">
+        <label>New password / Jecha icciitii haaraa</label>
+        <input id="newPassword" type="password" minlength="8" required
+          autocomplete="new-password" placeholder="At least 8 characters">
 
-    <h2>Business Overview</h2>
-    <div class="grid">
-      <div class="stat">Branches<strong>5</strong></div>
-      <div class="stat">Today's Sales<strong>ETB 0.00</strong></div>
-      <div class="stat">Expenses<strong>ETB 0.00</strong></div>
-      <div class="stat">Customer Debts<strong>ETB 0.00</strong></div>
-    </div>
+        <label>Confirm new password / Irra deebi'i</label>
+        <input id="confirmPassword" type="password" minlength="8" required
+          autocomplete="new-password" placeholder="Confirm password">
 
-    <div class="panel">
-      <h2>Management Modules</h2>
-      <p class="muted">
-        These modules will be connected step by step.
-        Their figures are placeholders, not live business records.
-      </p>
-      <div class="grid">
-        <div class="stat">🏢 Branch Management</div>
-        <div class="stat">📦 Inventory & Stock</div>
-        <div class="stat">🛒 Sales & POS</div>
-        <div class="stat">💳 Customer Credit</div>
-        <div class="stat">💰 Finance & Expenses</div>
-        <div class="stat">📊 Reports & Analytics</div>
-        <div class="stat">👥 Employees</div>
-        <div class="stat">🧾 Purchases & Suppliers</div>
+        <button class="primary-btn full" type="submit" id="updatePasswordBtn">
+          Update password
+        </button>
+      </form>
+      <div id="passwordStatus" class="status hidden"></div>
+    </section>
+  </div>
+
+  <!-- APPLICATION -->
+  <div id="appArea" class="app hidden">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">A</div>
+        <div>
+          <div class="brand-name">AJAHIB</div>
+          <div class="brand-sub">Business Manager · Bulchiinsa Daldalaa</div>
+        </div>
       </div>
+
+      <div class="top-actions">
+        <span id="userEmail" class="user-email"></span>
+        <button class="secondary-btn small-btn" id="signOutBtn">
+          Sign out
+        </button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="side-label">WORKSPACE</div>
+
+        <button class="nav-btn active" data-page="overview">
+          <span class="nav-icon">⌂</span> Overview / Cuunfaa
+        </button>
+
+        <button class="nav-btn" data-page="customers">
+          <span class="nav-icon">♙</span> Customers / Maamiltoota
+        </button>
+
+        <div class="side-label">BUSINESS OPERATIONS</div>
+
+        <button class="nav-btn" data-page="sales">
+          <span class="nav-icon">▣</span> Sales / Gurgurtaa
+        </button>
+
+        <button class="nav-btn" data-page="inventory">
+          <span class="nav-icon">▦</span> Inventory / Kuusaa
+        </button>
+
+        <button class="nav-btn" data-page="purchases">
+          <span class="nav-icon">🛒</span> Purchases / Bittaa
+        </button>
+
+        <button class="nav-btn" data-page="finance">
+          <span class="nav-icon">◈</span> Finance / Maallaqa
+        </button>
+
+        <button class="nav-btn" data-page="reports">
+          <span class="nav-icon">▤</span> Reports / Gabaasa
+        </button>
+
+        <button class="nav-btn" data-page="team">
+          <span class="nav-icon">♧</span> Team / Hojjettoota
+        </button>
+
+        <div class="sidebar-note">
+          <strong>AJAHIB BUSINESS</strong><br>
+          One business. Multiple branches. Complete control.
+          <br><br>
+          Daldala tokko. Dameewwan hedduu. To'annoo guutuu.
+        </div>
+      </aside>
+
+      <main>
+        <!-- OVERVIEW PAGE -->
+        <section id="overviewPage" class="page">
+          <div class="page-heading">
+            <div>
+              <h1>Business overview</h1>
+              <p>Welcome to your business workspace / Baga gara hojii keessanii dhuftan</p>
+            </div>
+            <span class="pill green" id="connectionStatus">Connecting...</span>
+          </div>
+
+          <div class="overview-grid">
+            <div class="stat-card">
+              <div class="stat-label">Customers / Maamiltoota</div>
+              <div class="stat-value" id="customerCount">—</div>
+              <div class="stat-hint">Registered customers</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-label">Customer debt / Liqii maamilaa</div>
+              <div class="stat-value" id="totalDebt">—</div>
+              <div class="stat-hint">From available credit records</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-label">Business currency</div>
+              <div class="stat-value">ETB</div>
+              <div class="stat-hint">Ethiopian Birr</div>
+            </div>
+          </div>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>Business workspace</h2>
+            </div>
+
+            <div class="module-grid">
+              <button class="module-card" data-page="customers">
+                <span class="module-icon">♙</span>
+                <strong>Customers</strong>
+                <small>Maamiltoota · Customer records</small>
+              </button>
+
+              <button class="module-card" data-page="sales">
+                <span class="module-icon">▣</span>
+                <strong>Sales</strong>
+                <small>Gurgurtaa · Sales transactions</small>
+              </button>
+
+              <button class="module-card" data-page="inventory">
+                <span class="module-icon">▦</span>
+                <strong>Inventory</strong>
+                <small>Kuusaa · Products and stock</small>
+              </button>
+
+              <button class="module-card" data-page="purchases">
+                <span class="module-icon">🛒</span>
+                <strong>Purchases</strong>
+                <small>Bittaa · Supplier purchases</small>
+              </button>
+
+              <button class="module-card" data-page="finance">
+                <span class="module-icon">◈</span>
+                <strong>Finance</strong>
+                <small>Maallaqa · Income and expenses</small>
+              </button>
+
+              <button class="module-card" data-page="reports">
+                <span class="module-icon">▤</span>
+                <strong>Reports</strong>
+                <small>Gabaasa · Business reports</small>
+              </button>
+
+              <button class="module-card" data-page="team">
+                <span class="module-icon">♧</span>
+                <strong>Team</strong>
+                <small>Hojjettoota · Staff management</small>
+              </button>
+
+              <button class="module-card" data-page="overview">
+                <span class="module-icon">⌂</span>
+                <strong>Overview</strong>
+                <small>Cuunfaa · Main dashboard</small>
+              </button>
+            </div>
+          </section>
+
+          <div class="notice">
+            <strong>System status:</strong>
+            Customer registration and customer records are connected.
+            Other business modules will be activated as their secure transaction workflows are completed.
+          </div>
+        </section>
+
+        <!-- CUSTOMERS PAGE -->
+        <section id="customersPage" class="page hidden">
+          <div class="page-heading">
+            <div>
+              <h1>Customers / Maamiltoota</h1>
+              <p>Register, search and review your customers and their purchase history.</p>
+            </div>
+            <button class="secondary-btn small-btn" id="backOverviewBtn">
+              ← Overview
+            </button>
+          </div>
+
+          <div class="customer-layout">
+            <div>
+              <section class="panel">
+                <div class="panel-heading">
+                  <h2>Customer directory / Galmee maamiltootaa</h2>
+                  <span class="pill" id="customerListCount">0</span>
+                </div>
+
+                <div class="search-row">
+                  <input id="customerSearch" type="search"
+                    placeholder="Search name, phone or email...">
+                </div>
+
+                <div id="customerList" class="customer-list">
+                  <div class="empty">Loading customers...</div>
+                </div>
+              </section>
+            </div>
+
+            <div>
+              <section class="panel">
+                <div class="panel-heading">
+                  <h2>Register customer / Maamila galmeessi</h2>
+                </div>
+
+                <form id="customerForm">
+                  <div class="customer-form-grid">
+                    <div class="field full-width">
+                      <label>Customer name / Maqaa maamilaa *</label>
+                      <input id="customerName" required maxlength="150"
+                        placeholder="Full customer name">
+                    </div>
+
+                    <div class="field">
+                      <label>Phone / Bilbila</label>
+                      <input id="customerPhone" type="tel" maxlength="40"
+                        placeholder="Phone number">
+                    </div>
+
+                    <div class="field">
+                      <label>Email / Imeelii</label>
+                      <input id="customerEmail" type="email" maxlength="150"
+                        placeholder="Email address">
+                    </div>
+
+                    <div class="field full-width">
+                      <label>Address / Teessoo</label>
+                      <input id="customerAddress" maxlength="250"
+                        placeholder="Customer address">
+                    </div>
+
+                    <div class="field full-width">
+                      <label>Tax number / Lakkoofsa gibiraa</label>
+                      <input id="customerTax" maxlength="80"
+                        placeholder="Optional tax number">
+                    </div>
+
+                    <div class="field full-width">
+                      <label>Notes / Yaadannoo</label>
+                      <textarea id="customerNotes"
+                        placeholder="Additional information..."></textarea>
+                    </div>
+                  </div>
+
+                  <button class="primary-btn full" type="submit" id="saveCustomerBtn">
+                    Save customer / Maamila galmeessi
+                  </button>
+                </form>
+
+                <div id="customerStatus" class="status hidden"></div>
+              </section>
+
+              <section class="panel">
+                <div class="panel-heading">
+                  <h2>Customer profile / Odeeffannoo maamilaa</h2>
+                </div>
+
+                <div id="customerDetails" class="empty">
+                  Select a customer to see their profile, purchase history and debt.
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- MODULE PLACEHOLDER -->
+        <section id="placeholderPage" class="page hidden">
+          <div class="page-heading">
+            <div>
+              <h1 id="placeholderTitle">Business module</h1>
+              <p id="placeholderSubtitle"></p>
+            </div>
+            <button class="secondary-btn small-btn" id="placeholderBackBtn">
+              ← Overview
+            </button>
+          </div>
+
+          <section class="panel">
+            <h2>Module preparation</h2>
+            <p class="muted">
+              This workspace is part of the Ajahib Business Manager system.
+              Its secure functions are being developed.
+            </p>
+
+            <div class="notice">
+              No sales, payments, stock changes or financial transactions can be recorded from this screen yet.
+              Your existing business records are not changed by opening this page.
+            </div>
+          </section>
+        </section>
+
+      </main>
     </div>
-  </section>
-</main>
 
-<footer>Ajahib Business Manager · Version 1.0</footer>
+    <nav class="mobile-nav">
+      <button data-page="overview"><span>⌂</span>Home</button>
+      <button data-page="customers"><span>♙</span>Customers</button>
+      <button data-page="sales"><span>▣</span>Sales</button>
+      <button data-page="inventory"><span>▦</span>Stock</button>
+    </nav>
+  </div>
 
-<script>
-  const SUPABASE_URL = "https://svovlzbipaabylmtasga.supabase.co";
-  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_QSHQ-ELgXHnh4hElYIhemw_Oa33lVrB";
+  <script>
+    // --------------------------------------------------
+    // SUPABASE CONNECTION
+    // --------------------------------------------------
 
-  const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_PUBLISHABLE_KEY
-  );
+    const SUPABASE_URL = "https://svovlzbipaabylmtasga.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_QSHQ-ELgXHnh4hElYIhemw_Oa33lVrB";
 
-  const loginSection = document.getElementById("loginSection");
-  const forgotSection = document.getElementById("forgotSection");
-  const newPasswordSection = document.getElementById("newPasswordSection");
-  const dashboardSection = document.getElementById("dashboardSection");
-  const message = document.getElementById("message");
-  const logoutBtn = document.getElementById("logoutBtn");
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
 
-  function hideAuthPanels() {
-    loginSection.classList.add("hidden");
-    forgotSection.classList.add("hidden");
-    newPasswordSection.classList.add("hidden");
-  }
+    const ORGANIZATION_SLUG = "ajahib";
 
-  function showLogin() {
-    dashboardSection.classList.add("hidden");
-    hideAuthPanels();
-    loginSection.classList.remove("hidden");
-    logoutBtn.classList.add("hidden");
-  }
+    let currentUser = null;
+    let organizationId = null;
+    let organizationCurrency = "ETB";
+    let customers = [];
+    let selectedCustomerId = null;
+    let recoveryMode = false;
 
-  function showForgotPassword() {
-    dashboardSection.classList.add("hidden");
-    hideAuthPanels();
-    forgotSection.classList.remove("hidden");
-    logoutBtn.classList.add("hidden");
-    document.getElementById("forgotMessage").textContent = "";
-  }
+    const $ = (id) => document.getElementById(id);
 
-  function showNewPassword() {
-    dashboardSection.classList.add("hidden");
-    hideAuthPanels();
-    newPasswordSection.classList.remove("hidden");
-    logoutBtn.classList.add("hidden");
-    document.getElementById("passwordMessage").textContent = "";
-  }
-
-  function showDashboard(user) {
-    hideAuthPanels();
-    dashboardSection.classList.remove("hidden");
-    logoutBtn.classList.remove("hidden");
-    document.getElementById("userEmail").textContent =
-      "Signed in as: " + user.email;
-  }
-
-  // NORMAL SIGN IN
-  document.getElementById("loginForm").addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    const button = document.getElementById("loginBtn");
-    button.disabled = true;
-    message.textContent = "Signing in...";
-
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-
-    const { data, error } = await supabaseClient.auth.signInWithPassword({
-      email,
-      password
-    });
-
-    button.disabled = false;
-
-    if (error) {
-      message.textContent = "Login failed: " + error.message;
-      return;
+    function showStatus(id, message, type = "") {
+      const el = $(id);
+      el.textContent = message;
+      el.className = "status" + (type ? " " + type : "");
+      el.classList.remove("hidden");
     }
 
-    message.textContent = "";
-    showDashboard(data.user);
-  });
-
-  // OPEN FORGOT PASSWORD SCREEN
-  document.getElementById("forgotPasswordLink").addEventListener("click", (event) => {
-    event.preventDefault();
-    showForgotPassword();
-  });
-
-  // RETURN TO LOGIN
-  document.getElementById("backToLoginBtn").addEventListener("click", () => {
-    showLogin();
-  });
-
-  // SEND PASSWORD RESET EMAIL
-  document.getElementById("forgotForm").addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    const button = document.getElementById("sendResetBtn");
-    const status = document.getElementById("forgotMessage");
-    const email = document.getElementById("resetEmail").value.trim();
-
-    button.disabled = true;
-    status.textContent = "Sending reset email...";
-
-    const redirectTo = window.location.origin + window.location.pathname;
-
-    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-      redirectTo
-    });
-
-    button.disabled = false;
-
-    if (error) {
-      status.textContent = "Could not send reset email: " + error.message;
-      return;
+    function hideStatus(id) {
+      $(id).classList.add("hidden");
     }
 
-    status.textContent =
-      "If an account exists for this email, a password-reset link has been sent. Check your inbox and spam folder.";
-  });
+    function setBusy(buttonId, busy, busyText = "Please wait...") {
+      const button = $(buttonId);
 
-  // SAVE NEW PASSWORD
-  document.getElementById("newPasswordForm").addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    const button = document.getElementById("savePasswordBtn");
-    const status = document.getElementById("passwordMessage");
-    const password = document.getElementById("newPassword").value;
-    const confirmation = document.getElementById("confirmPassword").value;
-
-    if (password.length < 8) {
-      status.textContent = "Use a password with at least 8 characters.";
-      return;
-    }
-
-    if (password !== confirmation) {
-      status.textContent = "The passwords do not match. Please try again.";
-      return;
-    }
-
-    button.disabled = true;
-    status.textContent = "Updating your password...";
-
-    const { error } = await supabaseClient.auth.updateUser({
-      password: password
-    });
-
-    button.disabled = false;
-
-    if (error) {
-      status.textContent = "Password update failed: " + error.message;
-      return;
-    }
-
-    document.getElementById("newPasswordForm").reset();
-
-    status.textContent = "Your password has been updated successfully.";
-
-    await supabaseClient.auth.signOut();
-
-    showLogin();
-    message.textContent =
-      "Password updated successfully. Please sign in with your new password.";
-  });
-
-  // SIGN OUT
-  logoutBtn.addEventListener("click", async () => {
-    const { error } = await supabaseClient.auth.signOut();
-
-    if (error) {
-      alert("Sign out failed: " + error.message);
-      return;
-    }
-
-    showLogin();
-  });
-
-  // DETECT PASSWORD RECOVERY EVENT
-  supabaseClient.auth.onAuthStateChange((event) => {
-    if (event === "PASSWORD_RECOVERY") {
-      showNewPassword();
-    }
-  });
-
-  // CHECK EXISTING SESSION
-  async function checkSession() {
-    const { data, error } = await supabaseClient.auth.getSession();
-
-    if (error) {
-      message.textContent = "Could not check your session.";
-      return;
-    }
-
-    if (data.session) {
-      if (window.location.hash.includes("type=recovery")) {
-        showNewPassword();
-      } else {
-        showDashboard(data.session.user);
+      if (!button.dataset.originalText) {
+        button.dataset.originalText = button.textContent;
       }
-    } else {
-      showLogin();
+
+      button.disabled = busy;
+      button.textContent = busy ? busyText : button.dataset.originalText;
     }
-  }
 
-  checkSession();
-</script>
+    function showAuthPanel(panelId) {
+      ["loginPanel", "forgotPanel", "newPasswordPanel"].forEach(id => {
+        $(id).classList.add("hidden");
+      });
 
+      $(panelId).classList.remove("hidden");
+      $("authArea").classList.remove("hidden");
+      $("appArea").classList.add("hidden");
+    }
+
+    function showLogin() {
+      recoveryMode = false;
+      showAuthPanel("loginPanel");
+    }
+
+    function showDashboard() {
+      $("authArea").classList.add("hidden");
+      $("appArea").classList.remove("hidden");
+      $("userEmail").textContent = currentUser?.email || "";
+
+      loadOrganizationAndCustomers();
+      showPage("overview");
+    }
+
+    // --------------------------------------------------
+    // AUTHENTICATION
+    // --------------------------------------------------
+
+    $("loginForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      hideStatus("loginStatus");
+      setBusy("loginBtn", true, "Signing in...");
+
+      const email = $("loginEmail").value.trim();
+      const password = $("loginPassword").value;
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      setBusy("loginBtn", false);
+
+      if (error) {
+        showStatus("loginStatus", error.message, "error");
+        return;
+      }
+
+      currentUser = data.user;
+      showDashboard();
+    });
+
+    $("forgotLink").addEventListener("click", () => {
+      $("forgotEmail").value = $("loginEmail").value.trim();
+      hideStatus("forgotStatus");
+      showAuthPanel("forgotPanel");
+    });
+
+    $("backToLogin").addEventListener("click", showLogin);
+
+    $("forgotForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      hideStatus("forgotStatus");
+      setBusy("forgotBtn", true, "Sending...");
+
+      const email = $("forgotEmail").value.trim();
+      const redirectTo = window.location.origin + window.location.pathname;
+
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo
+      });
+
+      setBusy("forgotBtn", false);
+
+      if (error) {
+        showStatus("forgotStatus", error.message, "error");
+      } else {
+        showStatus(
+          "forgotStatus",
+          "Recovery email sent. Check your inbox and follow the link to create a new password.",
+          "success"
+        );
+      }
+    });
+
+    $("newPasswordForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      hideStatus("passwordStatus");
+
+      const password = $("newPassword").value;
+      const confirm = $("confirmPassword").value;
+
+      if (password.length < 8) {
+        showStatus("passwordStatus", "Password must contain at least 8 characters.", "error");
+        return;
+      }
+
+      if (password !== confirm) {
+        showStatus("passwordStatus", "The passwords do not match.", "error");
+        return;
+      }
+
+      setBusy("updatePasswordBtn", true, "Updating...");
+
+      const { error } = await supabaseClient.auth.updateUser({ password });
+
+      setBusy("updatePasswordBtn", false);
+
+      if (error) {
+        showStatus("passwordStatus", error.message, "error");
+        return;
+      }
+
+      showStatus(
+        "passwordStatus",
+        "Password updated successfully. Please sign in again.",
+        "success"
+      );
+
+      await supabaseClient.auth.signOut();
+      currentUser = null;
+
+      setTimeout(showLogin, 1800);
+    });
+
+    $("signOutBtn").addEventListener("click", async () => {
+      await supabaseClient.auth.signOut();
+
+      currentUser = null;
+      organizationId = null;
+      customers = [];
+
+      showLogin();
+    });
+
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY") {
+        recoveryMode = true;
+        showAuthPanel("newPasswordPanel");
+        return;
+      }
+
+      if (session?.user && !recoveryMode) {
+        currentUser = session.user;
+        $("userEmail").textContent = currentUser.email || "";
+        $("authArea").classList.add("hidden");
+        $("appArea").classList.remove("hidden");
+      }
+    });
+
+    async function checkSession() {
+      const { data, error } = await supabaseClient.auth.getSession();
+
+      if (error) {
+        showLogin();
+        return;
+      }
+
+      if (data.session?.user) {
+        currentUser = data.session.user;
+        showDashboard();
+      } else {
+        showLogin();
+      }
+    }
+
+    // --------------------------------------------------
+    // NAVIGATION
+    // --------------------------------------------------
+
+    const moduleNames = {
+      sales: [
+        "Sales / Gurgurtaa",
+        "Sales entry, invoices, returns and customer payments."
+      ],
+
+      inventory: [
+        "Inventory / Kuusaa",
+        "Products, branch stock, stock movements and transfers."
+      ],
+
+      purchases: [
+        "Purchases / Bittaa",
+        "Suppliers, purchase orders and goods receiving."
+      ],
+
+      finance: [
+        "Finance / Maallaqa",
+        "Income, expenses, cash management and bank transfers."
+      ],
+
+      reports: [
+        "Reports / Gabaasa",
+        "Daily reports, financial reports and business analytics."
+      ],
+
+      team: [
+        "Team / Hojjettoota",
+        "Employees, responsibilities, roles and permissions."
+      ]
+    };
+
+    function showPage(page) {
+      document.querySelectorAll(".page").forEach(el => {
+        el.classList.add("hidden");
+      });
+
+      document.querySelectorAll("[data-page]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.page === page);
+      });
+
+      if (page === "overview") {
+        $("overviewPage").classList.remove("hidden");
+
+      } else if (page === "customers") {
+        $("customersPage").classList.remove("hidden");
+        renderCustomers();
+
+      } else if (moduleNames[page]) {
+        $("placeholderPage").classList.remove("hidden");
+
+        $("placeholderTitle").textContent = moduleNames[page][0];
+        $("placeholderSubtitle").textContent = moduleNames[page][1];
+      }
+    }
+
+    document.querySelectorAll("[data-page]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        showPage(btn.dataset.page);
+      });
+    });
+
+    $("backOverviewBtn").addEventListener("click", () => {
+      showPage("overview");
+    });
+
+    $("placeholderBackBtn").addEventListener("click", () => {
+      showPage("overview");
+    });
+
+    // --------------------------------------------------
+    // ORGANIZATION AND CUSTOMER DATA
+    // --------------------------------------------------
+
+    async function loadOrganizationAndCustomers() {
+      $("connectionStatus").textContent = "Connecting...";
+      $("connectionStatus").classList.remove("green");
+
+      const { data: org, error: orgError } = await supabaseClient
+        .from("organizations")
+        .select("id, name, currency")
+        .eq("slug", ORGANIZATION_SLUG)
+        .single();
+
+      if (orgError || !org) {
+        $("connectionStatus").textContent = "Organization error";
+
+        showStatus(
+          "customerStatus",
+          "Could not load the Ajahib organization: " +
+            (orgError?.message || "Organization not found."),
+          "error"
+        );
+
+        return;
+      }
+
+      organizationId = org.id;
+      organizationCurrency = org.currency || "ETB";
+
+      $("connectionStatus").textContent = "Connected";
+      $("connectionStatus").classList.add("green");
+
+      await loadCustomers();
+      await loadDashboardDebt();
+    }
+
+    async function loadCustomers() {
+      if (!organizationId) return;
+
+      const { data, error } = await supabaseClient
+        .from("customers")
+        .select("id, customer_name, phone, email, address, tax_number, notes, is_active, created_at")
+        .eq("organization_id", organizationId)
+        .eq("is_active", true)
+        .order("customer_name", { ascending: true })
+        .limit(500);
+
+      if (error) {
+        showStatus(
+          "customerStatus",
+          "Could not load customers: " + error.message,
+          "error"
+        );
+        return;
+      }
+
+      customers = data || [];
+
+      $("customerCount").textContent = customers.length;
+
+      renderCustomers();
+    }
+
+    function renderCustomers() {
+      const list = $("customerList");
+      if (!list) return;
+
+      const search = ($("customerSearch")?.value || "")
+        .trim()
+        .toLowerCase();
+
+      const filtered = customers.filter(customer => {
+        const searchable = [
+          customer.customer_name,
+          customer.phone,
+          customer.email
+        ].filter(Boolean).join(" ").toLowerCase();
+
+        return searchable.includes(search);
+      });
+
+      $("customerListCount").textContent = filtered.length;
+
+      if (!filtered.length) {
+        list.innerHTML =
+          '<div class="empty">No customers found. / Maamiltoonni hin argamne.</div>';
+        return;
+      }
+
+      list.innerHTML = "";
+
+      filtered.forEach(customer => {
+        const button = document.createElement("button");
+
+        button.type = "button";
+
+        button.className = "customer-item" +
+          (selectedCustomerId === customer.id ? " selected" : "");
+
+        const name = document.createElement("strong");
+        name.textContent = customer.customer_name;
+
+        const info = document.createElement("small");
+        info.textContent =
+          customer.phone || customer.email || "No contact details";
+
+        button.append(name, info);
+
+        button.addEventListener("click", () => {
+          selectCustomer(customer.id);
+        });
+
+        list.appendChild(button);
+      });
+    }
+
+    $("customerSearch").addEventListener("input", renderCustomers);
+
+    // --------------------------------------------------
+    // REGISTER CUSTOMER
+    // --------------------------------------------------
+
+    $("customerForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      hideStatus("customerStatus");
+
+      if (!organizationId) {
+        showStatus(
+          "customerStatus",
+          "Organization is not loaded. Please refresh and sign in again.",
+          "error"
+        );
+        return;
+      }
+
+      const customerName = $("customerName").value.trim();
+      const phone = $("customerPhone").value.trim();
+      const email = $("customerEmail").value.trim();
+      const address = $("customerAddress").value.trim();
+      const taxNumber = $("customerTax").value.trim();
+      const notes = $("customerNotes").value.trim();
+
+      if (!customerName) {
+        showStatus(
+          "customerStatus",
+          "Customer name is required.",
+          "error"
+        );
+        return;
+      }
+
+      // Warn about possible duplicates but allow
+      // different customers to share the same name.
+
+      const possibleDuplicate = customers.some(customer =>
+        customer.customer_name.toLowerCase() === customerName.toLowerCase() &&
+        (!phone || !customer.phone || customer.phone === phone)
+      );
+
+      if (possibleDuplicate) {
+        const proceed = window.confirm(
+          "A customer with a similar name or phone number already exists. Do you still want to register this customer?"
+        );
+
+        if (!proceed) return;
+      }
+
+      setBusy("saveCustomerBtn", true, "Saving...");
+
+      const { data, error } = await supabaseClient
+        .from("customers")
+        .insert({
+          organization_id: organizationId,
+          customer_name: customerName,
+          phone: phone || null,
+          email: email || null,
+          address: address || null,
+          tax_number: taxNumber || null,
+          notes: notes || null
+        })
+        .select()
+        .single();
+
+      setBusy("saveCustomerBtn", false);
+
+      if (error) {
+        showStatus(
+          "customerStatus",
+          "Customer was not saved: " + error.message,
+          "error"
+        );
+        return;
+      }
+
+      $("customerForm").reset();
+
+      showStatus(
+        "customerStatus",
+        "Customer registered successfully! / Maamilli milkaa'inaan galmaa'eera.",
+        "success"
+      );
+
+      await loadCustomers();
+
+      if (data?.id) {
+        await selectCustomer(data.id);
+      }
+    });
+
+    // --------------------------------------------------
+    // CUSTOMER PROFILE, DEBT AND PURCHASE HISTORY
+    // --------------------------------------------------
+
+    function money(value) {
+      const amount = Number(value || 0);
+
+      try {
+        return new Intl.NumberFormat("en-ET", {
+          style: "currency",
+          currency: organizationCurrency,
+          maximumFractionDigits: 2
+        }).format(amount);
+
+      } catch {
+        return organizationCurrency + " " + amount.toFixed(2);
+      }
+    }
+
+    function safeText(value) {
+      return value === null || value === undefined || value === ""
+        ? "—"
+        : String(value);
+    }
+
+    async function selectCustomer(customerId) {
+      selectedCustomerId = customerId;
+
+      renderCustomers();
+
+      const customer = customers.find(item => item.id === customerId);
+      if (!customer) return;
+
+      const details = $("customerDetails");
+
+      details.innerHTML =
+        '<div class="empty">Loading customer information...</div>';
+
+      const profile = document.createElement("div");
+
+      const name = document.createElement("h3");
+      name.className = "detail-name";
+      name.textContent = customer.customer_name;
+
+      const meta = document.createElement("div");
+      meta.className = "detail-meta";
+
+      meta.textContent =
+        "Phone: " + safeText(customer.phone) + "\n" +
+        "Email: " + safeText(customer.email) + "\n" +
+        "Address: " + safeText(customer.address) + "\n" +
+        "Tax number: " + safeText(customer.tax_number) + "\n" +
+        "Notes: " + safeText(customer.notes);
+
+      meta.style.whiteSpace = "pre-line";
+
+      profile.append(name, meta);
+
+      const debtBox = document.createElement("div");
+      debtBox.className = "debt-box";
+
+      debtBox.innerHTML =
+        '<div class="stat-label">Outstanding debt / Liqii hafe</div>' +
+        '<div class="amount">Loading...</div>';
+
+      profile.appendChild(debtBox);
+
+      const historyHeading = document.createElement("h3");
+      historyHeading.textContent = "Purchase history / Seenaa bittaa";
+      historyHeading.style.fontSize = "15px";
+      historyHeading.style.marginTop = "20px";
+
+      profile.appendChild(historyHeading);
+
+      const history = document.createElement("div");
+
+      history.innerHTML =
+        '<div class="empty">Loading purchase history...</div>';
+
+      profile.appendChild(history);
+
+      details.replaceChildren(profile);
+
+      // Customer debt summary
+
+      const { data: debtRows, error: debtError } = await supabaseClient
+        .from("customer_credit_balances")
+        .select("outstanding_debt, total_sales, number_of_sales")
+        .eq("organization_id", organizationId)
+        .eq("customer_id", customerId);
+
+      if (debtError) {
+        debtBox.querySelector(".amount").textContent = "Unavailable";
+
+        const note = document.createElement("div");
+        note.className = "history-bottom";
+        note.textContent =
+          "Debt summary could not be loaded: " + debtError.message;
+
+        debtBox.appendChild(note);
+
+      } else {
+        const totalDebt = (debtRows || []).reduce(
+          (sum, row) => sum + Number(row.outstanding_debt || 0),
+          0
+        );
+
+        const totalSales = (debtRows || []).reduce(
+          (sum, row) => sum + Number(row.total_sales || 0),
+          0
+        );
+
+        const saleCount = (debtRows || []).reduce(
+          (sum, row) => sum + Number(row.number_of_sales || 0),
+          0
+        );
+
+        debtBox.querySelector(".amount").textContent =
+          money(totalDebt);
+
+        const extra = document.createElement("div");
+        extra.className = "history-bottom";
+
+        extra.textContent =
+          "Recorded sales: " + saleCount +
+          " · Total sales: " + money(totalSales);
+
+        debtBox.appendChild(extra);
+      }
+
+      // Purchase history
+
+      const { data: sales, error: salesError } = await supabaseClient
+        .from("sales")
+        .select("id, invoice_number, sale_type, status, sale_date, total_amount")
+        .eq("organization_id", organizationId)
+        .eq("customer_id", customerId)
+        .order("sale_date", { ascending: false })
+        .limit(50);
+
+      history.replaceChildren();
+
+      if (salesError) {
+        const message = document.createElement("div");
+        message.className = "empty";
+
+        message.textContent =
+          "Purchase history could not be loaded: " + salesError.message;
+
+        history.appendChild(message);
+        return;
+      }
+
+      const visibleSales = (sales || []).filter(sale =>
+        !["draft", "voided"].includes(
+          String(sale.status || "").toLowerCase()
+        )
+      );
+
+      if (!visibleSales.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+
+        empty.textContent =
+          "No recorded purchases yet. / Bittaan galmaa'e hin jiru.";
+
+        history.appendChild(empty);
+        return;
+      }
+
+      visibleSales.forEach(sale => {
+        const item = document.createElement("div");
+        item.className = "history-item";
+
+        const top = document.createElement("div");
+        top.className = "history-top";
+
+        const invoice = document.createElement("strong");
+        invoice.textContent = sale.invoice_number || "Sale record";
+
+        const amount = document.createElement("strong");
+        amount.textContent = money(sale.total_amount);
+
+        top.append(invoice, amount);
+
+        const bottom = document.createElement("div");
+        bottom.className = "history-bottom";
+
+        bottom.textContent =
+          "Date: " + safeText(sale.sale_date) +
+          " · Type: " + safeText(sale.sale_type) +
+          " · Status: " + safeText(sale.status);
+
+        item.append(top, bottom);
+        history.appendChild(item);
+      });
+    }
+
+    
+    // --------------------------------------------------
+    // DASHBOARD DEBT SUMMARY
+    // --------------------------------------------------
+
+    async function loadDashboardDebt() {
+      const { data, error } = await supabaseClient
+        .from("customer_credit_balances")
+        .select("outstanding_debt")
+        .eq("organization_id", organizationId);
+
+      if (error) {
+        $("totalDebt").textContent = "Unavailable";
+        return;
+      }
+
+      const total = (data || []).reduce(
+        (sum, row) => sum + Number(row.outstanding_debt || 0),
+        0
+      );
+
+      $("totalDebt").textContent = money(total);
+    }
+
+    // --------------------------------------------------
+    // START APPLICATION
+    // --------------------------------------------------
+
+    checkSession();
+  </script>
 </body>
 </html>
