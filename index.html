@@ -1435,6 +1435,57 @@ function showPage(page) {
       });
     }
 
+
+    // Open the Add Branch form
+    $("addBranchBtn").addEventListener("click", () => {
+      if (!isOrganizationOwner) {
+        alert("Only organization owners can add branches.");
+        return;
+      }
+
+      const branchName = prompt("Enter branch name:");
+      if (!branchName || !branchName.trim()) return;
+
+      const branchCode = prompt("Enter branch code (example: B006):");
+      if (!branchCode || !branchCode.trim()) return;
+
+      const address = prompt("Enter branch address (optional):") || "";
+      const phone = prompt("Enter branch phone (optional):") || "";
+
+      createBranch(
+        branchName.trim(),
+        branchCode.trim().toUpperCase(),
+        address.trim(),
+        phone.trim()
+      );
+    });
+
+    async function createBranch(name, code, address, phone) {
+      if (!isOrganizationOwner || !organizationId) {
+        alert("Owner permission required.");
+        return;
+      }
+
+      const { error } = await supabaseClient
+        .from("branches")
+        .insert({
+          organization_id: organizationId,
+          branch_name: name,
+          branch_code: code,
+          address: address || null,
+          phone: phone || null,
+          is_active: true
+        });
+
+      if (error) {
+        alert("Could not create branch: " + error.message);
+        return;
+      }
+
+      alert("Branch created successfully!");
+      await loadBranches();
+    }
+
     // --------------------------------------------------
     // REGISTER CUSTOMER
     // --------------------------------------------------
