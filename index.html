@@ -1267,6 +1267,30 @@ function showPage(page) {
       organizationId = org.id;
       organizationCurrency = org.currency || "ETB";
 
+
+      // Verify whether the signed-in user is an organization owner
+      isOrganizationOwner = false;
+
+      const { data: membership, error: membershipError } =
+        await supabaseClient
+          .from("organization_memberships")
+          .select("role")
+          .eq("organization_id", organizationId)
+          .eq("user_id", currentUser.id)
+          .eq("is_active", true)
+          .maybeSingle();
+
+      if (!membershipError && membership?.role === "owner") {
+        isOrganizationOwner = true;
+      }
+
+      // Show Branch Management only to owners
+      $("branchNavBtn").classList.toggle(
+        "hidden",
+        !isOrganizationOwner
+      );
+
+
       $("connectionStatus").textContent = "Connected";
       $("connectionStatus").classList.add("green");
 
