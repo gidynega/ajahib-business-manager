@@ -1194,29 +1194,33 @@
       ]
     };
 
-    function showPage(page) {
-      document.querySelectorAll(".page").forEach(el => {
-        el.classList.add("hidden");
-      });
+    
+function showPage(page) {
+  document.querySelectorAll(".page").forEach(el => {
+    el.classList.add("hidden");
+  });
 
-      document.querySelectorAll("[data-page]").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.page === page);
-      });
+  document.querySelectorAll("[data-page]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.page === page);
+  });
 
-      if (page === "overview") {
-        $("overviewPage").classList.remove("hidden");
+  if (page === "overview") {
+    $("overviewPage").classList.remove("hidden");
 
-      } else if (page === "customers") {
-        $("customersPage").classList.remove("hidden");
-        renderCustomers();
+  } else if (page === "customers") {
+    $("customersPage").classList.remove("hidden");
+    renderCustomers();
 
-      } else if (moduleNames[page]) {
-        $("placeholderPage").classList.remove("hidden");
+  } else if (page === "branches") {
+    $("branchesPage").classList.remove("hidden");
+    loadBranches();
 
-        $("placeholderTitle").textContent = moduleNames[page][0];
-        $("placeholderSubtitle").textContent = moduleNames[page][1];
-      }
-    }
+  } else if (moduleNames[page]) {
+    $("placeholderPage").classList.remove("hidden");
+    $("placeholderTitle").textContent = moduleNames[page][0];
+    $("placeholderSubtitle").textContent = moduleNames[page][1];
+  }
+}
 
     document.querySelectorAll("[data-page]").forEach(btn => {
       btn.addEventListener("click", () => {
