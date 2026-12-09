@@ -1296,7 +1296,10 @@ function showPage(page) {
         !isOrganizationOwner
       );
 
-
+    $("branchDashboardTile").classList.toggle(
+  "hidden",
+  !isOrganizationOwner
+);
       $("connectionStatus").textContent = "Connected";
       $("connectionStatus").classList.add("green");
 
