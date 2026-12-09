@@ -1355,6 +1355,61 @@ function showPage(page) {
 
     $("customerSearch").addEventListener("input", renderCustomers);
 
+
+
+    // --------------------------------------------------
+    // BRANCH MANAGEMENT
+    // --------------------------------------------------
+
+    async function loadBranches() {
+      const list = $("branchesList");
+
+      if (!list || !organizationId) return;
+
+      list.textContent = "Loading branches...";
+
+      const { data, error } = await supabaseClient
+        .from("branches")
+        .select("id, branch_code, branch_name, address, phone, is_active")
+        .eq("organization_id", organizationId)
+        .order("branch_code", { ascending: true });
+
+      if (error) {
+        list.textContent = "Could not load branches: " + error.message;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        list.textContent = "No branches found.";
+        return;
+      }
+
+      list.innerHTML = "";
+
+      data.forEach(branch => {
+        const item = document.createElement("div");
+        item.style.padding = "14px";
+        item.style.borderBottom = "1px solid #334155";
+
+        const name = document.createElement("strong");
+        name.textContent =
+          branch.branch_code + " — " + branch.branch_name;
+
+        const details = document.createElement("p");
+        details.style.margin = "6px 0";
+        details.textContent =
+          branch.address || "No address provided";
+
+        const status = document.createElement("small");
+        status.textContent = branch.is_active
+          ? "Active / Hojii irra jira"
+          : "Inactive / Hojii irra hin jiru";
+
+        item.append(name, details, status);
+        list.appendChild(item);
+      });
+    }
+
     // --------------------------------------------------
     // REGISTER CUSTOMER
     // --------------------------------------------------
