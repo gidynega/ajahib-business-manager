@@ -1297,7 +1297,16 @@ function showPage(page) {
     $("placeholderBackBtn").addEventListener("click", () => {
       showPage("overview");
     });
+ $("backToOwnerBranchesBtn").addEventListener("click", () => {
+  if (!isOrganizationOwner) return;
 
+  currentBranchId = null;
+  currentBranchName = null;
+
+  $("backToOwnerBranchesBtn").classList.add("hidden");
+
+  showPage("ownerBranches");
+});
     // --------------------------------------------------
     // ORGANIZATION AND CUSTOMER DATA
     // --------------------------------------------------
@@ -1558,6 +1567,7 @@ async function loadOwnerBranches() {
 
   currentBranchId = branchId;
   currentBranchName = branchName;
+  $("backToOwnerBranchesBtn").classList.remove("hidden");
 
   $("overviewPage").classList.remove("hidden");
 
