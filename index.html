@@ -1622,6 +1622,45 @@ function showPage(page) {
         list.appendChild(item);
       });
     }
+
+// --------------------------------------------------
+// LOAD BRANCHES FOR EMPLOYEE ASSIGNMENT
+// --------------------------------------------------
+
+async function loadEmployeeBranches() {
+  const select = $("employeeBranch");
+
+  if (!select || !organizationId || !isOrganizationOwner) return;
+
+  select.innerHTML = '<option value="">Loading branches...</option>';
+
+  const { data, error } = await supabaseClient
+    .from("branches")
+    .select("id, branch_code, branch_name")
+    .eq("organization_id", organizationId)
+    .eq("is_active", true)
+    .order("branch_code", { ascending: true });
+
+  if (error) {
+    select.innerHTML = '<option value="">Could not load branches</option>';
+    showStatus("employeeStatus", "Could not load branches: " + error.message, "error");
+    return;
+  }
+
+  select.innerHTML = '<option value="">Select employee branch</option>';
+
+  (data || []).forEach(branch => {
+    const option = document.createElement("option");
+    option.value = branch.id;
+    option.textContent = branch.branch_code + " — " + branch.branch_name;
+    select.appendChild(option);
+  });
+
+  if (!data || data.length === 0) {
+    select.innerHTML = '<option value="">No active branches found</option>';
+  }
+}
+
  
 async function loadOwnerBranches() {
   const list = $("ownerBranchesList");
