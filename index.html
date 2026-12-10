@@ -945,6 +945,109 @@
   </div>
 </section>
 
+    
+<!-- EMPLOYEE MANAGEMENT PAGE -->
+<section id="teamPage" class="page hidden">
+
+  <div class="page-heading">
+    <div>
+      <h1>Employee Management / Hojjettoota</h1>
+      <p>Register employees, assign one branch and manage their roles.</p>
+    </div>
+    <span class="pill green">Owner Control</span>
+  </div>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <h2>Invite New Employee / Hojjetaa Haaraa</h2>
+    </div>
+
+    <form id="employeeForm">
+
+      <div class="customer-form-grid">
+
+        <div class="field">
+          <label for="employeeName">Full name</label>
+          <input id="employeeName" type="text"
+            placeholder="Employee full name" required>
+        </div>
+
+        <div class="field">
+          <label for="employeeEmail">Email address</label>
+          <input id="employeeEmail" type="email"
+            placeholder="employee@example.com" required>
+        </div>
+
+        <div class="field">
+          <label for="employeePhone">Phone number</label>
+          <input id="employeePhone" type="tel"
+            placeholder="Phone number">
+        </div>
+
+        <div class="field">
+          <label for="employeeCode">Employee code</label>
+          <input id="employeeCode" type="text"
+            placeholder="Example: EMP001">
+        </div>
+
+        <div class="field">
+          <label for="employeeJobTitle">Job title</label>
+          <input id="employeeJobTitle" type="text"
+            placeholder="Example: Sales Manager">
+        </div>
+
+        <div class="field">
+          <label for="employeeHireDate">Hire date</label>
+          <input id="employeeHireDate" type="date">
+        </div>
+
+        <div class="field">
+          <label for="employeeRole">Employee role</label>
+          <select id="employeeRole" required>
+            <option value="staff">Staff</option>
+            <option value="responsible">Branch Responsible</option>
+            <option value="accountant">Accountant</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="employeeBranch">Assigned branch</label>
+          <select id="employeeBranch" required>
+            <option value="">Loading branches...</option>
+          </select>
+        </div>
+
+      </div>
+
+      <div class="notice">
+        Each employee will be assigned to exactly one branch.
+        The employee will receive an invitation email to set up their account.
+      </div>
+
+      <button class="primary-btn full" type="submit" id="inviteEmployeeBtn">
+        Invite Employee
+      </button>
+
+      <div id="employeeStatus" class="status hidden"></div>
+
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <h2>Employee Records / Galmee Hojjettootaa</h2>
+    </div>
+
+    <div id="employeeList">
+      <div class="empty">
+        Employee records will appear here.
+      </div>
+    </div>
+  </section>
+
+</section>
+
+
 
         <!-- MODULE PLACEHOLDER -->
         <section id="placeholderPage" class="page hidden">
@@ -1271,11 +1374,21 @@ function showPage(page) {
 
   } else if (page === "overview") {
     $("overviewPage").classList.remove("hidden");
-  } else if (page === "customers") {
-    $("customersPage").classList.remove("hidden");
-    renderCustomers();
+   
+   } else if (page === "customers") {
+  $("customersPage").classList.remove("hidden");
+  renderCustomers();
 
-  } else if (page === "branches") {
+} else if (page === "team") {
+  if (!isOrganizationOwner) {
+    showPage("overview");
+    return;
+  }
+
+  $("teamPage").classList.remove("hidden");
+  loadEmployeeBranches();
+
+} else if (page === "branches") {
     $("branchesPage").classList.remove("hidden");
     loadBranches();
 
