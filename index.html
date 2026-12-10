@@ -1040,15 +1040,26 @@
       showAuthPanel("loginPanel");
     }
 
-    function showDashboard() {
-      $("authArea").classList.add("hidden");
-      $("appArea").classList.remove("hidden");
-      $("userEmail").textContent = currentUser?.email || "";
+   async function showDashboard() {
+  $("authArea").classList.add("hidden");
+  $("appArea").classList.remove("hidden");
+  $("userEmail").textContent = currentUser?.email || "";
 
-      loadOrganizationAndCustomers();
-      showPage("overview");
-    }
+  await loadOrganizationAndCustomers();
 
+  if (!organizationId) {
+    showLogin();
+    return;
+  }
+
+  if (isOrganizationOwner) {
+    currentBranchId = null;
+    currentBranchName = null;
+    showPage("ownerBranches");
+  } else {
+    showPage("overview");
+  }
+}
     // --------------------------------------------------
     // AUTHENTICATION
     // --------------------------------------------------
@@ -1240,9 +1251,17 @@ function showPage(page) {
     btn.classList.toggle("active", btn.dataset.page === page);
   });
 
-  if (page === "overview") {
-    $("overviewPage").classList.remove("hidden");
+    if (page === "ownerBranches") {
+    if (!isOrganizationOwner) {
+      showPage("overview");
+      return;
+    }
 
+    $("ownerBranchesPage").classList.remove("hidden");
+    loadOwnerBranches();
+
+  } else if (page === "overview") {
+    $("overviewPage").classList.remove("hidden");
   } else if (page === "customers") {
     $("customersPage").classList.remove("hidden");
     renderCustomers();
@@ -1524,6 +1543,19 @@ async function loadOwnerBranches() {
   });
 }
 
+  function openBranch(branchId, branchName) {
+  if (!isOrganizationOwner) {
+    alert("Only the organization owner can use this action.");
+    return;
+  }
+
+  currentBranchId = branchId;
+  currentBranchName = branchName;
+
+  $("overviewPage").classList.remove("hidden");
+
+  showPage("overview");
+}
     // Open the Add Branch form
     $("addBranchBtn").addEventListener("click", () => {
       if (!isOrganizationOwner) {
