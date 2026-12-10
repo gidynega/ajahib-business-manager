@@ -1389,9 +1389,15 @@ function showPage(page) {
   loadEmployeeBranches();
 
 } else if (page === "branches") {
-    $("branchesPage").classList.remove("hidden");
-    loadBranches();
 
+  // Only organization owners can access Branch Management
+  if (!isOrganizationOwner) {
+    showPage("overview");
+    return;
+  }
+
+  $("branchesPage").classList.remove("hidden");
+  loadBranches();
   } else if (moduleNames[page]) {
     $("placeholderPage").classList.remove("hidden");
     $("placeholderTitle").textContent = moduleNames[page][0];
