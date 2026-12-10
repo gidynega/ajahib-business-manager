@@ -1943,7 +1943,22 @@ async function loadOwnerBranches() {
     // START APPLICATION
     // --------------------------------------------------
 
-    checkSession();
+        checkSession();
   </script>
+
+  <!-- PWA SERVICE WORKER REGISTRATION -->
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register(
+          "/ajahib-business-manager/service-worker.js",
+          { scope: "/ajahib-business-manager/" }
+        ).catch(error => {
+          console.error("Service worker registration failed:", error);
+        });
+      });
+    }
+  </script>
+
 </body>
 </html>
