@@ -1472,7 +1472,57 @@ function showPage(page) {
         list.appendChild(item);
       });
     }
+ 
+async function loadOwnerBranches() {
+  const list = $("ownerBranchesList");
 
+  if (!list || !organizationId || !isOrganizationOwner) return;
+
+  list.textContent = "Loading branches...";
+
+  const { data, error } = await supabaseClient
+    .from("branches")
+    .select("id, branch_code, branch_name, address, is_active")
+    .eq("organization_id", organizationId)
+    .eq("is_active", true)
+    .order("branch_code", { ascending: true });
+
+  if (error) {
+    list.textContent = "Could not load branches: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.textContent = "No active branches found.";
+    return;
+  }
+
+  list.innerHTML = "";
+
+  data.forEach(branch => {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "module-card";
+
+    const icon = document.createElement("span");
+    icon.className = "module-icon";
+    icon.textContent = "🏢";
+
+    const name = document.createElement("strong");
+    name.textContent = branch.branch_name;
+
+    const details = document.createElement("small");
+    details.textContent = branch.branch_code + " · Open branch workspace";
+
+    card.append(icon, name, details);
+
+    card.addEventListener("click", () => {
+      openBranch(branch.id, branch.branch_name);
+    });
+
+    list.appendChild(card);
+  });
+}
 
     // Open the Add Branch form
     $("addBranchBtn").addEventListener("click", () => {
