@@ -1661,6 +1661,116 @@ async function loadEmployeeBranches() {
   }
 }
 
+
+// --------------------------------------------------
+// INVITE EMPLOYEE
+// --------------------------------------------------
+
+$("employeeForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  hideStatus("employeeStatus");
+
+  if (!isOrganizationOwner) {
+    showStatus(
+      "employeeStatus",
+      "Only the organization owner can invite employees.",
+      "error"
+    );
+    return;
+  }
+
+  const name = $("employeeName").value.trim();
+  const email = $("employeeEmail").value.trim();
+  const phone = $("employeePhone").value.trim();
+  const employeeCode = $("employeeCode").value.trim();
+  const jobTitle = $("employeeJobTitle").value.trim();
+  const hireDate = $("employeeHireDate").value;
+  const role = $("employeeRole").value;
+  const branchId = $("employeeBranch").value;
+
+  if (!name || !email || !branchId) {
+    showStatus(
+      "employeeStatus",
+      "Please enter the employee's name, email and assigned branch.",
+      "error"
+    );
+    return;
+  }
+
+  setBusy("inviteEmployeeBtn", true, "Sending invitation...");
+
+  try {
+    // Get the current owner's login session
+    const { data: sessionData, error: sessionError } =
+      await supabaseClient.auth.getSession();
+
+    if (sessionError || !sessionData.session) {
+      throw new Error("Your session has expired. Please sign in again.");
+    }
+
+    // Call the secure Supabase Edge Function
+    const response = await fetch(
+      SUPABASE_URL + "/functions/v1/invite-employee",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + sessionData.session.access_token,
+          "apikey": SUPABASE_KEY
+        },
+        body: JSON.stringify({
+          organization_id: organizationId,
+          branch_id: branchId,
+          full_name: name,
+          email: email,
+          phone: phone || null,
+          employee_code: employeeCode || null,
+          job_title: jobTitle || null,
+          hire_date: hireDate || null,
+          role: role
+        })
+      }
+    );
+
+    let result;
+
+    try {
+      result = await response.json();
+    } catch {
+      throw new Error("The server returned an invalid response.");
+    }
+
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.error || "Employee invitation failed."
+      );
+    }
+
+    showStatus(
+      "employeeStatus",
+      "Invitation sent successfully to " + email +
+      ". The employee must open the invitation email to set up their account.",
+      "success"
+    );
+
+    $("employeeForm").reset();
+
+    // Refresh the branch options
+    await loadEmployeeBranches();
+
+  } catch (error) {
+    showStatus(
+      "employeeStatus",
+      error.message || "Something went wrong while inviting the employee.",
+      "error"
+    );
+
+  } finally {
+    setBusy("inviteEmployeeBtn", false);
+  }
+});
+
  
 async function loadOwnerBranches() {
   const list = $("ownerBranchesList");
