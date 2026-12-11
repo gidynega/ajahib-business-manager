@@ -1103,30 +1103,131 @@
 
 
         <!-- MODULE PLACEHOLDER -->
-        <section id="placeholderPage" class="page hidden">
-          <div class="page-heading">
-            <div>
-              <h1 id="placeholderTitle">Business module</h1>
-              <p id="placeholderSubtitle"></p>
-            </div>
-            <button class="secondary-btn small-btn" id="placeholderBackBtn">
-              ← Overview
-            </button>
-          </div>
+       
+<!-- GOODS RECEIVED PAGE -->
+<section id="goodsReceivedPage" class="page hidden">
+  <div class="page-heading">
+    <div>
+      <h1>Goods Received / Meeshaalee Simataman</h1>
+      <p>Record supplier deliveries into this branch and review receipt history.</p>
+    </div>
+    <button class="secondary-btn small-btn" id="goodsReceivedBackBtn" type="button">
+      ← Overview / Cuunfaa
+    </button>
+  </div>
 
-          <section class="panel">
-            <h2>Module preparation</h2>
-            <p class="muted">
-              This workspace is part of the Ajahib Business Manager system.
-              Its secure functions are being developed.
-            </p>
+  <section class="panel">
+    <div class="panel-heading">
+      <h2>Branch / Damee</h2>
+      <span class="pill green" id="goodsReceivedBranch">Current branch</span>
+    </div>
+    <p class="muted">
+      Deliveries can only be recorded for the branch currently open.
+      / Meeshaaleen damee amma banameef qofa galmaa'u.
+    </p>
+  </section>
 
-            <div class="notice">
-              No sales, payments, stock changes or financial transactions can be recorded from this screen yet.
-              Your existing business records are not changed by opening this page.
-            </div>
-          </section>
-        </section>
+  <section class="panel">
+    <div class="panel-heading">
+      <h2>1. Select an approved purchase order / Ajaja bittaa filadhu</h2>
+      <button class="small-btn" id="goodsReceivedRefreshBtn" type="button">
+        Refresh
+      </button>
+    </div>
+
+    <div class="field">
+      <label for="goodsReceivedOrder">Purchase order / Ajaja bittaa</label>
+      <select id="goodsReceivedOrder">
+        <option value="">Loading purchase orders...</option>
+      </select>
+    </div>
+    <div id="goodsReceivedOrderInfo" class="notice">
+      Select a purchase order to view its products.
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <h2>2. Delivery details / Odeeffannoo geejjibaa</h2>
+    </div>
+
+    <div class="customer-form-grid">
+      <div class="field">
+        <label for="goodsReceivedNumber">Receipt number / Lakkoofsa ragaa</label>
+        <input id="goodsReceivedNumber" maxlength="80"
+          placeholder="Example: GR-B001-001">
+      </div>
+      <div class="field">
+        <label for="goodsReceivedDate">Received date / Guyyaa simannaa</label>
+        <input id="goodsReceivedDate" type="date" disabled>
+      </div>
+      <div class="field full-width">
+        <label for="goodsReceivedNotes">Notes / Yaadannoo</label>
+        <textarea id="goodsReceivedNotes"
+          placeholder="Optional delivery notes"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <h2>3. Products received / Meeshaalee simataman</h2>
+    </div>
+
+    <div id="goodsReceivedItems" class="customer-list">
+      <div class="empty">
+        Select a purchase order to load its items.
+      </div>
+    </div>
+
+    <div class="notice">
+      Enter only the quantity physically received. Unit costs come from the approved purchase order and cannot be changed here.
+      / Baay'ina dhugumaan simatame qofa galchi. Gatiin tokkoon tokkoo ajaja bittaa irraa fudhatama.
+    </div>
+
+    <button class="primary-btn full" id="goodsReceivedSubmitBtn" type="button" disabled>
+      Record Goods Received / Meeshaalee Simataman Galmeessi
+    </button>
+    <div id="goodsReceivedStatus" class="status hidden"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <h2>4. Receipt history / Seenaa simannaa</h2>
+      <button class="small-btn" id="goodsReceivedHistoryRefreshBtn" type="button">
+        Refresh
+      </button>
+    </div>
+    <div id="goodsReceivedHistory">
+      <div class="empty">Loading receipt history...</div>
+    </div>
+  </section>
+</section>
+
+<!-- OTHER MODULES NOT YET IMPLEMENTED -->
+<section id="placeholderPage" class="page hidden">
+  <div class="page-heading">
+    <div>
+      <h1 id="placeholderTitle">Business module</h1>
+      <p id="placeholderSubtitle"></p>
+    </div>
+    <button class="secondary-btn small-btn" id="placeholderBackBtn" type="button">
+      ← Overview
+    </button>
+  </div>
+
+  <section class="panel">
+    <h2>Module preparation</h2>
+    <p class="muted">
+      This workspace is part of the Ajahib Business Manager system.
+      Its secure functions are being developed.
+    </p>
+    <div class="notice">
+      This module is not active yet. Opening it does not change business records.
+    </div>
+  </section>
+</section>
+
 
       </main>
     </div>
