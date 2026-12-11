@@ -1824,13 +1824,22 @@ function showPage(page) {
 
   $("branchesPage").classList.remove("hidden");
   loadBranches();
+ 
+  } else if (page === "goodsReceived") {
+    if (!currentBranchId || !organizationId) {
+      alert("Open a branch workspace first. / Duraan damee tokko bani.");
+      showPage(isOrganizationOwner ? "ownerBranches" : "overview");
+      return;
+    }
+
+    $("goodsReceivedPage").classList.remove("hidden");
+    loadGoodsReceivedPage();
+
   } else if (moduleNames[page]) {
     $("placeholderPage").classList.remove("hidden");
     $("placeholderTitle").textContent = moduleNames[page][0];
     $("placeholderSubtitle").textContent = moduleNames[page][1];
   }
-}
-
     document.querySelectorAll("[data-page]").forEach(btn => {
       btn.addEventListener("click", () => {
         showPage(btn.dataset.page);
@@ -2729,6 +2738,504 @@ async function loadDashboardDebt() {
 
   $("totalDebt").textContent = money(total);
 }
+
+
+// --------------------------------------------------
+// GOODS RECEIVED WORKSPACE
+// --------------------------------------------------
+
+let goodsReceivedOrders = [];
+let goodsReceivedSelectedOrder = null;
+let goodsReceivedOrderItems = [];
+
+function goodsReceivedStatus(message, type = "") {
+  showStatus("goodsReceivedStatus", message, type);
+}
+
+function goodsReceivedResetItems(message) {
+  $("goodsReceivedItems").innerHTML =
+    '<div class="empty">' + message + '</div>';
+  $("goodsReceivedSubmitBtn").disabled = true;
+}
+
+async function loadGoodsReceivedPage() {
+  $("goodsReceivedBranch").textContent =
+    currentBranchName || "Current branch";
+
+  $("goodsReceivedDate").value =
+    new Date().toISOString().slice(0, 10);
+
+  $("goodsReceivedNumber").value =
+    "GR-" +
+    (currentBranchName || "BRANCH").replace(/[^A-Za-z0-9]/g, "").toUpperCase() +
+    "-" + Date.now().toString().slice(-8);
+
+  $("goodsReceivedOrderInfo").textContent =
+    "Select an approved purchase order to view its products.";
+
+  goodsReceivedSelectedOrder = null;
+  goodsReceivedOrderItems = [];
+  goodsReceivedResetItems("Select a purchase order to load its items.");
+
+  hideStatus("goodsReceivedStatus");
+
+  await loadGoodsReceivedOrders();
+  await loadGoodsReceivedHistory();
+}
+
+async function loadGoodsReceivedOrders() {
+  const select = $("goodsReceivedOrder");
+  select.innerHTML = '<option value="">Loading purchase orders...</option>';
+
+  if (!organizationId || !currentBranchId) {
+    select.innerHTML = '<option value="">No branch selected</option>';
+    return;
+  }
+
+  try {
+    // Find active stock locations belonging to this branch.
+    const { data: locations, error: locationError } =
+      await supabaseClient
+        .from("inventory_locations")
+        .select("id, location_name")
+        .eq("organization_id", organizationId)
+        .eq("branch_id", currentBranchId)
+        .eq("location_type", "branch")
+        .eq("is_active", true);
+
+    if (locationError) throw locationError;
+
+    if (!locations || locations.length === 0) {
+      select.innerHTML = '<option value="">No active branch stock location</option>';
+      $("goodsReceivedOrderInfo").textContent =
+        "This branch has no active inventory location. Ask the owner to configure one.";
+      return;
+    }
+
+    const locationIds = locations.map(location => location.id);
+
+    const { data: orders, error: orderError } =
+      await supabaseClient
+        .from("purchase_orders")
+        .select("id, purchase_number, supplier_id, destination_location_id, status, order_date, total_amount")
+        .eq("organization_id", organizationId)
+        .in("destination_location_id", locationIds)
+        .in("status", ["approved", "partially_received"])
+        .order("order_date", { ascending: false })
+        .limit(200);
+
+    if (orderError) throw orderError;
+
+    goodsReceivedOrders = orders || [];
+
+    const supplierIds = [
+      ...new Set(goodsReceivedOrders.map(order => order.supplier_id))
+    ];
+
+    let suppliers = [];
+
+    if (supplierIds.length) {
+      const { data, error } = await supabaseClient
+        .from("suppliers")
+        .select("id, supplier_name")
+        .eq("organization_id", organizationId)
+        .in("id", supplierIds);
+
+      if (error) throw error;
+      suppliers = data || [];
+    }
+
+    const supplierMap = new Map(
+      suppliers.map(supplier => [supplier.id, supplier.supplier_name])
+    );
+
+    select.innerHTML = '<option value="">Choose a purchase order</option>';
+
+    goodsReceivedOrders.forEach(order => {
+      const option = document.createElement("option");
+      option.value = order.id;
+      option.textContent =
+        order.purchase_number +
+        " · " +
+        (supplierMap.get(order.supplier_id) || "Supplier") +
+        " · " +
+        order.status;
+      select.appendChild(option);
+    });
+
+    if (!goodsReceivedOrders.length) {
+      select.innerHTML = '<option value="">No receivable orders found</option>';
+      $("goodsReceivedOrderInfo").textContent =
+        "No approved or partially received purchase orders are available for this branch.";
+    }
+
+  } catch (error) {
+    console.error("Goods received orders error:", error);
+    select.innerHTML = '<option value="">Could not load orders</option>';
+    goodsReceivedStatus(
+      "Could not load purchase orders: " + error.message,
+      "error"
+    );
+  }
+}
+
+async function loadGoodsReceivedOrderItems(orderId) {
+  goodsReceivedSelectedOrder = null;
+  goodsReceivedOrderItems = [];
+  goodsReceivedResetItems("Loading purchase order items...");
+  $("goodsReceivedOrderInfo").textContent = "Loading order details...";
+
+  const order = goodsReceivedOrders.find(item => item.id === orderId);
+  if (!order) {
+    $("goodsReceivedOrderInfo").textContent = "Purchase order not found.";
+    return;
+  }
+
+  try {
+    const { data: items, error: itemError } =
+      await supabaseClient
+        .from("purchase_order_items")
+        .select("id, product_id, quantity_ordered, quantity_received, unit_cost, line_total")
+        .eq("organization_id", organizationId)
+        .eq("purchase_order_id", orderId)
+        .order("created_at", { ascending: true });
+
+    if (itemError) throw itemError;
+
+    const productIds = [
+      ...new Set((items || []).map(item => item.product_id))
+    ];
+
+    let products = [];
+
+    if (productIds.length) {
+      const { data, error } = await supabaseClient
+        .from("products")
+        .select("id, product_name, base_unit, sku")
+        .eq("organization_id", organizationId)
+        .in("id", productIds);
+
+      if (error) throw error;
+      products = data || [];
+    }
+
+    const productMap = new Map(
+      products.map(product => [product.id, product])
+    );
+
+    goodsReceivedOrderItems = (items || []).map(item => ({
+      ...item,
+      product: productMap.get(item.product_id) || null,
+      remaining:
+        Number(item.quantity_ordered) - Number(item.quantity_received)
+    }));
+
+    goodsReceivedSelectedOrder = order;
+
+    const supplierResult = await supabaseClient
+      .from("suppliers")
+      .select("supplier_name")
+      .eq("organization_id", organizationId)
+      .eq("id", order.supplier_id)
+      .maybeSingle();
+
+    if (supplierResult.error) throw supplierResult.error;
+
+    $("goodsReceivedOrderInfo").textContent =
+      "Order: " + order.purchase_number +
+      " · Supplier: " +
+      (supplierResult.data?.supplier_name || "—") +
+      " · Date: " + safeText(order.order_date) +
+      " · Status: " + order.status +
+      " · Order total: " + money(order.total_amount);
+
+    renderGoodsReceivedItems();
+
+  } catch (error) {
+    console.error("Goods received items error:", error);
+    goodsReceivedResetItems("Could not load purchase order items.");
+    goodsReceivedStatus(
+      "Could not load order items: " + error.message,
+      "error"
+    );
+  }
+}
+
+function renderGoodsReceivedItems() {
+  const container = $("goodsReceivedItems");
+  container.innerHTML = "";
+
+  const remainingItems = goodsReceivedOrderItems.filter(
+    item => item.remaining > 0
+  );
+
+  if (!remainingItems.length) {
+    container.innerHTML =
+      '<div class="empty">All items in this order have already been received.</div>';
+    $("goodsReceivedSubmitBtn").disabled = true;
+    return;
+  }
+
+  remainingItems.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "customer-item";
+
+    const name = document.createElement("strong");
+    name.textContent =
+      item.product?.product_name || "Unknown product";
+
+    const details = document.createElement("small");
+    details.textContent =
+      "Ordered: " + item.quantity_ordered +
+      " · Already received: " + item.quantity_received +
+      " · Remaining: " + item.remaining +
+      " · Unit cost: " + money(item.unit_cost) +
+      (item.product?.base_unit ? " / " + item.product.base_unit : "");
+
+    const label = document.createElement("label");
+    label.textContent = "Quantity received now";
+
+    const input = document.createElement("input");
+    input.type = "number";
+    input.min = "0";
+    input.max = String(item.remaining);
+    input.step = "0.001";
+    input.placeholder = "Enter received quantity";
+    input.dataset.orderItemId = item.id;
+    input.dataset.remaining = String(item.remaining);
+    input.style.marginTop = "7px";
+
+    card.append(name, details, label, input);
+    container.appendChild(card);
+  });
+
+  $("goodsReceivedSubmitBtn").disabled = false;
+}
+
+async function submitGoodsReceived() {
+  hideStatus("goodsReceivedStatus");
+
+  if (!currentUser || !organizationId || !currentBranchId) {
+    goodsReceivedStatus("Please open a branch workspace and sign in again.", "error");
+    return;
+  }
+
+  if (!goodsReceivedSelectedOrder) {
+    goodsReceivedStatus("Select a purchase order first.", "error");
+    return;
+  }
+
+  const receiptNumber = $("goodsReceivedNumber").value.trim();
+
+  if (!receiptNumber) {
+    goodsReceivedStatus("Enter a receipt number.", "error");
+    return;
+  }
+
+  const inputs = [
+    ...$("goodsReceivedItems").querySelectorAll("input[data-order-item-id]")
+  ];
+
+  const receiptItems = [];
+
+  for (const input of inputs) {
+    const quantity = Number(input.value || 0);
+    const remaining = Number(input.dataset.remaining);
+
+    if (!Number.isFinite(quantity) || quantity < 0 || quantity > remaining) {
+      goodsReceivedStatus(
+        "Each received quantity must be zero or greater and cannot exceed the remaining quantity.",
+        "error"
+      );
+      return;
+    }
+
+    if (quantity > 0) {
+      receiptItems.push({
+        purchase_order_item_id: input.dataset.orderItemId,
+        quantity_received: quantity,
+        notes: null
+      });
+    }
+  }
+
+  if (!receiptItems.length) {
+    goodsReceivedStatus("Enter at least one quantity greater than zero.", "error");
+    return;
+  }
+
+  const button = $("goodsReceivedSubmitBtn");
+  button.disabled = true;
+  button.textContent = "Recording delivery...";
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      "record_goods_receipt",
+      {
+        p_purchase_order_id: goodsReceivedSelectedOrder.id,
+        p_receipt_number: receiptNumber,
+        p_items: receiptItems,
+        p_notes: $("goodsReceivedNotes").value.trim() || null
+      }
+    );
+
+    if (error) throw error;
+
+    if (!data || data.success !== true) {
+      throw new Error(data?.message || data?.error || "The receipt was not confirmed.");
+    }
+
+    goodsReceivedStatus(
+      "Goods received successfully. Receipt: " +
+      (data.receipt_number || receiptNumber),
+      "success"
+    );
+
+    $("goodsReceivedNotes").value = "";
+    $("goodsReceivedNumber").value =
+      "GR-" + Date.now().toString().slice(-10);
+
+    await loadGoodsReceivedOrders();
+    await loadGoodsReceivedHistory();
+
+    $("goodsReceivedOrder").value = "";
+    goodsReceivedSelectedOrder = null;
+    goodsReceivedOrderItems = [];
+    $("goodsReceivedOrderInfo").textContent =
+      "Select another purchase order to continue.";
+    goodsReceivedResetItems("Select a purchase order to load its items.");
+
+  } catch (error) {
+    console.error("Goods receipt submission error:", error);
+    goodsReceivedStatus(
+      "Could not record goods received: " + error.message,
+      "error"
+    );
+
+  } finally {
+    button.disabled = !goodsReceivedSelectedOrder;
+    button.textContent =
+      "Record Goods Received / Meeshaalee Simataman Galmeessi";
+  }
+}
+
+async function loadGoodsReceivedHistory() {
+  const container = $("goodsReceivedHistory");
+  container.innerHTML = '<div class="empty">Loading receipt history...</div>';
+
+  if (!organizationId || !currentBranchId) {
+    container.innerHTML = '<div class="empty">No branch selected.</div>';
+    return;
+  }
+
+  const { data: receipts, error } = await supabaseClient
+    .from("purchase_receipts")
+    .select("id, receipt_number, purchase_order_id, supplier_id, received_by, received_at, notes")
+    .eq("organization_id", organizationId)
+    .eq("branch_id", currentBranchId)
+    .order("received_at", { ascending: false })
+    .limit(50);
+
+  if (error) {
+    container.innerHTML =
+      '<div class="empty">Could not load receipt history: ' +
+      safeText(error.message) + '</div>';
+    return;
+  }
+
+  if (!receipts || !receipts.length) {
+    container.innerHTML =
+      '<div class="empty">No deliveries have been recorded for this branch yet.</div>';
+    return;
+  }
+
+  const supplierIds = [...new Set(receipts.map(row => row.supplier_id))];
+  const orderIds = [...new Set(receipts.map(row => row.purchase_order_id))];
+
+  const [supplierResult, orderResult] = await Promise.all([
+    supabaseClient.from("suppliers")
+      .select("id, supplier_name")
+      .eq("organization_id", organizationId)
+      .in("id", supplierIds),
+
+    supabaseClient.from("purchase_orders")
+      .select("id, purchase_number")
+      .eq("organization_id", organizationId)
+      .in("id", orderIds)
+  ]);
+
+  if (supplierResult.error || orderResult.error) {
+    container.innerHTML =
+      '<div class="empty">Could not load supplier or order details.</div>';
+    return;
+  }
+
+  const supplierMap = new Map(
+    (supplierResult.data || []).map(row => [row.id, row.supplier_name])
+  );
+
+  const orderMap = new Map(
+    (orderResult.data || []).map(row => [row.id, row.purchase_number])
+  );
+
+  container.innerHTML = "";
+
+  receipts.forEach(receipt => {
+    const item = document.createElement("div");
+    item.className = "history-item";
+
+    const top = document.createElement("div");
+    top.className = "history-top";
+
+    const number = document.createElement("strong");
+    number.textContent = receipt.receipt_number;
+
+    const date = document.createElement("span");
+    date.textContent = new Date(receipt.received_at).toLocaleString();
+
+    top.append(number, date);
+
+    const details = document.createElement("div");
+    details.className = "history-bottom";
+    details.textContent =
+      "Purchase order: " +
+      (orderMap.get(receipt.purchase_order_id) || "—") +
+      " · Supplier: " +
+      (supplierMap.get(receipt.supplier_id) || "—") +
+      (receipt.notes ? " · Notes: " + receipt.notes : "");
+
+    item.append(top, details);
+    container.appendChild(item);
+  });
+}
+
+// Goods Received event handlers
+$("goodsReceivedBackBtn").addEventListener("click", () => {
+  showPage("overview");
+});
+
+$("goodsReceivedRefreshBtn").addEventListener("click", async () => {
+  await loadGoodsReceivedOrders();
+});
+
+$("goodsReceivedHistoryRefreshBtn").addEventListener("click", async () => {
+  await loadGoodsReceivedHistory();
+});
+
+$("goodsReceivedOrder").addEventListener("change", async event => {
+  if (!event.target.value) {
+    goodsReceivedSelectedOrder = null;
+    goodsReceivedOrderItems = [];
+    $("goodsReceivedOrderInfo").textContent =
+      "Select a purchase order to view its products.";
+    goodsReceivedResetItems("Select a purchase order to load its items.");
+    return;
+  }
+
+  await loadGoodsReceivedOrderItems(event.target.value);
+});
+
+$("goodsReceivedSubmitBtn").addEventListener("click", submitGoodsReceived);
 
     // --------------------------------------------------
     // START APPLICATION
