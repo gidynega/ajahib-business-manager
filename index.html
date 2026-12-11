@@ -1130,8 +1130,8 @@
     let recoveryMode = false;
 
     const $ = (id) => document.getElementById(id);
-    
-    // LANGUAGE PREFERENCE
+  
+// LANGUAGE PREFERENCE
 let appLanguage = localStorage.getItem("ajahib_language") || "both";
 
 function saveLanguagePreference() {
@@ -1152,6 +1152,12 @@ function applyAppLanguage() {
   document.documentElement.lang =
     appLanguage === "om" ? "om" : "en";
 
+  function translated(en, om) {
+    if (appLanguage === "en") return en;
+    if (appLanguage === "om") return om;
+    return en + " / " + om;
+  }
+
   const labels = {
     overview: ["Overview", "Cuunfaa"],
     customers: ["Customers", "Maamiltoota"],
@@ -1164,11 +1170,74 @@ function applyAppLanguage() {
     branches: ["Branch Management", "Bulchiinsa Damee"]
   };
 
-  function translated(en, om) {
-    if (appLanguage === "en") return en;
-    if (appLanguage === "om") return om;
-    return en + " / " + om;
+  // Sidebar navigation
+  document.querySelectorAll(".nav-btn[data-page]").forEach(button => {
+    const key = button.dataset.page;
+    if (!labels[key]) return;
+
+    const icon = button.querySelector(".nav-icon");
+    const label = labels[key];
+
+    button.innerHTML =
+      (icon ? icon.outerHTML : "") +
+      " " + translated(label[0], label[1]);
+  });
+
+  // Dashboard module cards
+  document.querySelectorAll("#overviewPage .module-card").forEach(button => {
+    const key = button.dataset.page;
+    if (!labels[key]) return;
+
+    const title = button.querySelector("strong");
+    if (title) {
+      title.textContent = translated(labels[key][0], labels[key][1]);
+    }
+  });
+
+  // Dashboard headings
+  const heading = document.querySelector(
+    "#overviewPage .page-heading h1"
+  );
+
+  if (heading) {
+    heading.textContent = translated(
+      "Business overview",
+      "Cuunfaa Daldalaa"
+    );
   }
+
+  const workspaceHeading = document.querySelector(
+    "#overviewPage .panel-heading h2"
+  );
+
+  if (workspaceHeading) {
+    workspaceHeading.textContent = translated(
+      "Business workspace",
+      "Iddoo Hojii Daldalaa"
+    );
+  }
+
+  // Dashboard statistics
+  const statTranslations = [
+    ["Customers", "Maamiltoota"],
+    ["Registered customers", "Maamiltoota galmaa'an"],
+    ["Customer debt", "Liqii maamilaa"],
+    ["From available credit records", "Galmee liqii jiru irraa"],
+    ["Business currency", "Maallaqa daldalaa"],
+    ["Ethiopian Birr", "Birrii Itoophiyaa"]
+  ];
+
+  const statElements = document.querySelectorAll(
+    "#overviewPage .stat-label, #overviewPage .stat-hint"
+  );
+
+  statElements.forEach((element, index) => {
+    const pair = statTranslations[index];
+    if (pair) {
+      element.textContent = translated(pair[0], pair[1]);
+    }
+  });
+}
 
   // Sidebar navigation
   document.querySelectorAll(".nav-btn[data-page]").forEach(button => {
