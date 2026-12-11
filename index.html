@@ -1482,37 +1482,73 @@ function applyAppLanguage() {
     // NAVIGATION
     // --------------------------------------------------
 
-    const moduleNames = {
-      sales: [
-        "Sales / Gurgurtaa",
-        "Sales entry, invoices, returns and customer payments."
-      ],
+    
+const moduleNames = {
+  goodsReceived: [
+    "1. Goods Received / Meeshaalee Simataman",
+    "Record incoming deliveries, products, quantities, unit costs, suppliers and receipt history. / Galmee meeshaalee simataman, baay'ina, gatii fi dhiyeessitootaa."
+  ],
 
-      inventory: [
-        "Inventory / Kuusaa",
-        "Products, branch stock, stock movements and transfers."
-      ],
+  dailySales: [
+    "2. Daily Sales / Gurgurtaa Guyyaa",
+    "Record cash and credit sales, products, quantities, selling prices and totals. / Gurgurtaa maallaqaan fi liqiin galmeessi."
+  ],
 
-      purchases: [
-        "Purchases / Bittaa",
-        "Suppliers, purchase orders and goods receiving."
-      ],
+  creditGiven: [
+    "3. Credit Given / Liqii Kenname",
+    "Record customers, products given on credit, reasons and outstanding debt. / Maamiltoota, meeshaalee liqiin kennaman fi liqii hafe galmeessi."
+  ],
 
-      finance: [
-        "Finance / Maallaqa",
-        "Income, expenses, cash management and bank transfers."
-      ],
+  creditRepayments: [
+    "4. Credit Repayments / Kaffaltii Liqii",
+    "Record cash repayments and goods returned by customers. / Kaffaltii maallaqaa fi meeshaalee deebi'an galmeessi."
+  ],
 
-      reports: [
-        "Reports / Gabaasa",
-        "Daily reports, financial reports and business analytics."
-      ],
+  dailyCash: [
+    "5. Daily Cash & Budget / Maallaqa fi Baajata Guyyaa",
+    "Manage opening cash, income, purchases, expenses and closing cash. / Maallaqa jalqabaa, galii, bittaa fi baasii bulchi."
+  ],
 
-      team: [
-        "Team / Hojjettoota",
-        "Employees, responsibilities, roles and permissions."
-      ]
-    };
+  dailySummary: [
+    "6. Daily Business Summary / Cuunfaa Hojii Guyyaa",
+    "Review daily sales, credit, collections, purchases, expenses, stock and closing. / Gurgurtaa, liqii, galii, bittaa, baasii fi cufiinsa guyyaa ilaali."
+  ],
+
+  reportsAnalytics: [
+    "7. Reports & Analytics / Gabaasa fi Xiinxala",
+    "Review daily, weekly and monthly reports, charts and business history. / Gabaasa guyyaa, torbee fi ji'aa ilaali."
+  ],
+
+  sales: [
+    "Sales / Gurgurtaa",
+    "Sales entry and sales management."
+  ],
+
+  inventory: [
+    "Inventory / Kuusaa Meeshaalee",
+    "Products, stock and inventory management."
+  ],
+
+  purchases: [
+    "Purchases / Bittaa",
+    "Suppliers and purchase management."
+  ],
+
+  finance: [
+    "Finance / Maallaqa",
+    "Financial management and transactions."
+  ],
+
+  reports: [
+    "Reports / Gabaasa",
+    "Business reports and analytics."
+  ],
+
+  team: [
+    "Team / Hojjettoota",
+    "Employees, responsibilities, roles and permissions."
+  ]
+};
 
     
 function showPage(page) {
