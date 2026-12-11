@@ -1878,20 +1878,25 @@ async function loadOrganizationAndCustomers() {
 
     return true;
 
-  } catch (error) {
+  
+} catch (error) {
     console.error("Ajahib connection error:", error);
+
+    const errorMessage = error?.message || String(error);
 
     $("connectionStatus").textContent = "Connection error";
 
+    alert("AJAHIB CONNECTION ERROR:\n\n" + errorMessage);
+
     showStatus(
       "customerStatus",
-      "Connection failed: " + (error.message || "Unknown error."),
+      "Connection failed: " + errorMessage,
       "error"
     );
 
     return false;
   }
-}
+
 
     async function loadCustomers() {
       if (!organizationId) return;
