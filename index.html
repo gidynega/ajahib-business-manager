@@ -1863,16 +1863,10 @@ async function loadOrganizationAndCustomers() {
       currentBranchName = assignedBranch.branch_name;
     }
 
-    $("branchNavBtn").classList.toggle(
-      "hidden",
-      !isOrganizationOwner
-    );
-
-    $("branchDashboardTile").classList.toggle(
-      "hidden",
-      !isOrganizationOwner
-    );
-
+   $("branchNavBtn").classList.toggle(
+  "hidden",
+  !isOrganizationOwner
+);
     $("connectionStatus").textContent = "Connected";
     $("connectionStatus").classList.add("green");
 
