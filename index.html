@@ -1902,6 +1902,7 @@ $("employeeForm").addEventListener("submit", async (event) => {
 });
 
  
+
 async function loadOwnerBranches() {
   const list = $("ownerBranchesList");
 
@@ -1941,7 +1942,8 @@ async function loadOwnerBranches() {
     name.textContent = branch.branch_name;
 
     const details = document.createElement("small");
-    details.textContent = branch.branch_code + " · Open branch workspace";
+    details.textContent =
+      branch.branch_code + " · Open branch workspace";
 
     card.append(icon, name, details);
 
