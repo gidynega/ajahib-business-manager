@@ -553,6 +553,15 @@
   cursor: pointer;
 }
 
+.language-select {
+  background: #19263a;
+  color: #edf4ff;
+  border: 1px solid #26364c;
+  border-radius: 10px;
+  padding: 9px;
+  max-width: 145px;
+  font-size: 12px;
+}
   </style>
 </head>
 
@@ -637,8 +646,15 @@
         </div>
       </div>
 
-      <div class="top-actions">
-        <span id="userEmail" class="user-email"></span>
+     <div class="top-actions">
+  <select id="languageSelector" class="language-select"
+          aria-label="Choose language">
+    <option value="both">Both / Lamaan</option>
+    <option value="en">English</option>
+    <option value="om">Afaan Oromoo</option>
+  </select>
+
+  <span id="userEmail" class="user-email"></span>
         <button class="secondary-btn small-btn" id="signOutBtn">
           Sign out
         </button>
@@ -1114,7 +1130,30 @@
     let recoveryMode = false;
 
     const $ = (id) => document.getElementById(id);
+    
+    // LANGUAGE PREFERENCE
+let appLanguage = localStorage.getItem("ajahib_language") || "both";
 
+function saveLanguagePreference() {
+  const selector = $("languageSelector");
+  if (!selector) return;
+
+  selector.value = appLanguage;
+
+  selector.addEventListener("change", () => {
+    appLanguage = selector.value;
+    localStorage.setItem("ajahib_language", appLanguage);
+    applyAppLanguage();
+  });
+}
+
+function applyAppLanguage() {
+  document.documentElement.lang =
+    appLanguage === "om" ? "om" : "en";
+
+  // The bilingual labels will respond to this setting
+  // as we add the translations to each workspace.
+}
     function showStatus(id, message, type = "") {
       const el = $(id);
       el.textContent = message;
@@ -1151,6 +1190,7 @@
       recoveryMode = false;
       showAuthPanel("loginPanel");
     }
+   saveLanguagePreference();
 
    async function showDashboard() {
   $("authArea").classList.add("hidden");
