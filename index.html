@@ -1139,6 +1139,7 @@ function saveLanguagePreference() {
   if (!selector) return;
 
   selector.value = appLanguage;
+  applyAppLanguage();
 
   selector.addEventListener("change", () => {
     appLanguage = selector.value;
@@ -1151,8 +1152,58 @@ function applyAppLanguage() {
   document.documentElement.lang =
     appLanguage === "om" ? "om" : "en";
 
-  // The bilingual labels will respond to this setting
-  // as we add the translations to each workspace.
+  const labels = {
+    overview: ["Overview", "Cuunfaa"],
+    customers: ["Customers", "Maamiltoota"],
+    sales: ["Sales", "Gurgurtaa"],
+    inventory: ["Inventory", "Kuusaa Meeshaalee"],
+    purchases: ["Purchases", "Bittaa"],
+    finance: ["Finance", "Maallaqa"],
+    reports: ["Reports", "Gabaasa"],
+    team: ["Team", "Hojjettoota"],
+    branches: ["Branch Management", "Bulchiinsa Damee"]
+  };
+
+  function translated(en, om) {
+    if (appLanguage === "en") return en;
+    if (appLanguage === "om") return om;
+    return en + " / " + om;
+  }
+
+  // Sidebar navigation
+  document.querySelectorAll(".nav-btn[data-page]").forEach(button => {
+    const key = button.dataset.page;
+    if (!labels[key]) return;
+
+    const icon = button.querySelector(".nav-icon");
+    const label = labels[key];
+
+    button.innerHTML =
+      (icon ? icon.outerHTML : "") +
+      " " + translated(label[0], label[1]);
+  });
+
+  // Dashboard module cards
+  document.querySelectorAll("#overviewPage .module-card").forEach(button => {
+    const key = button.dataset.page;
+    if (!labels[key]) return;
+
+    const title = button.querySelector("strong");
+    if (title) {
+      title.textContent = translated(labels[key][0], labels[key][1]);
+    }
+  });
+
+  // Dashboard headings
+  const heading = document.querySelector("#overviewPage .page-heading h1");
+  if (heading) {
+    heading.textContent = translated("Business overview", "Cuunfaa Daldalaa");
+  }
+
+  const workspaceHeading = document.querySelector("#overviewPage .panel-heading h2");
+  if (workspaceHeading) {
+    workspaceHeading.textContent = translated("Business workspace", "Iddoo Hojii Daldalaa");
+  }
 }
     function showStatus(id, message, type = "") {
       const el = $(id);
