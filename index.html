@@ -1583,21 +1583,75 @@ function showPage(page) {
       organizationCurrency = org.currency || "ETB";
 
 
-      // Verify whether the signed-in user is an organization owner
-      isOrganizationOwner = false;
+// Verify the signed-in user's role and branch assignment
+isOrganizationOwner = false;
 
-      const { data: membership, error: membershipError } =
-        await supabaseClient
-          .from("organization_memberships")
-          .select("role")
-          .eq("organization_id", organizationId)
-          .eq("user_id", currentUser.id)
-          .eq("is_active", true)
-          .maybeSingle();
+const { data: membership, error: membershipError } =
+  await supabaseClient
+    .from("organization_memberships")
+    .select("role, primary_branch_id")
+    .eq("organization_id", organizationId)
+    .eq("user_id", currentUser.id)
+    .eq("is_active", true)
+    .maybeSingle();
 
-      if (!membershipError && membership?.role === "owner") {
-        isOrganizationOwner = true;
-      }
+if (membershipError || !membership) {
+  $("connectionStatus").textContent = "Membership error";
+  alert("Your active organization membership could not be verified.");
+  return;
+}
+
+isOrganizationOwner = membership.role === "owner";
+
+if (isOrganizationOwner) {
+  currentBranchId = null;
+  currentBranchName = null;
+} else {
+  // Verify the employee has exactly one branch assignment
+  if (!membership.primary_branch_id) {
+    $("connectionStatus").textContent = "Branch access error";
+    alert("No branch has been assigned to your account. Contact the owner.");
+    return;
+  }
+
+  const { data: accessRows, error: accessError } =
+    await supabaseClient
+      .from("branch_access")
+      .select("branch_id")
+      .eq("organization_id", organizationId)
+      .eq("user_id", currentUser.id);
+
+  if (
+    accessError ||
+    !accessRows ||
+    accessRows.length !== 1 ||
+    accessRows[0].branch_id !== membership.primary_branch_id
+  ) {
+    $("connectionStatus").textContent = "Branch access error";
+    alert("Your branch access is invalid. Contact the owner.");
+    return;
+  }
+
+  // Load the employee's assigned active branch
+  const { data: assignedBranch, error: branchError } =
+    await supabaseClient
+      .from("branches")
+      .select("id, branch_name")
+      .eq("id", membership.primary_branch_id)
+      .eq("organization_id", organizationId)
+      .eq("is_active", true)
+      .single();
+
+  if (branchError || !assignedBranch) {
+    $("connectionStatus").textContent = "Branch error";
+    alert("Your assigned branch could not be found or is inactive.");
+    return;
+  }
+
+  currentBranchId = assignedBranch.id;
+  currentBranchName = assignedBranch.branch_name;
+}
+
 
       // Show Branch Management only to owners
       $("branchNavBtn").classList.toggle(
