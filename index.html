@@ -2206,7 +2206,8 @@ async function loadOwnerBranches() {
   });
 }
 
-  function openBranch(branchId, branchName) {
+  
+async function openBranch(branchId, branchName) {
   if (!isOrganizationOwner) {
     alert("Only the organization owner can use this action.");
     return;
@@ -2214,12 +2215,22 @@ async function loadOwnerBranches() {
 
   currentBranchId = branchId;
   currentBranchName = branchName;
+
   $("backToOwnerBranchesBtn").classList.remove("hidden");
 
   $("overviewPage").classList.remove("hidden");
 
+  const branchTitle = $("currentBranchTitle");
+  if (branchTitle) {
+    branchTitle.textContent =
+      branchName + " / Branch Workspace";
+  }
+
   showPage("overview");
+
+  await loadDashboardDebt();
 }
+
     // Open the Add Branch form
     $("addBranchBtn").addEventListener("click", () => {
       if (!isOrganizationOwner) {
@@ -2565,24 +2576,33 @@ async function loadOwnerBranches() {
     // DASHBOARD DEBT SUMMARY
     // --------------------------------------------------
 
-    async function loadDashboardDebt() {
-      const { data, error } = await supabaseClient
-        .from("customer_credit_balances")
-        .select("outstanding_debt")
-        .eq("organization_id", organizationId);
+    
+async function loadDashboardDebt() {
+  // Never show organization-wide debt inside a branch workspace.
+  if (!currentBranchId) {
+    $("totalDebt").textContent = "—";
+    return;
+  }
 
-      if (error) {
-        $("totalDebt").textContent = "Unavailable";
-        return;
-      }
+  const { data, error } = await supabaseClient
+    .from("customer_credit_balances")
+    .select("outstanding_debt")
+    .eq("organization_id", organizationId)
+    .eq("branch_id", currentBranchId);
 
-      const total = (data || []).reduce(
-        (sum, row) => sum + Number(row.outstanding_debt || 0),
-        0
-      );
+  if (error) {
+    console.error("Branch debt loading error:", error);
+    $("totalDebt").textContent = "Unavailable";
+    return;
+  }
 
-      $("totalDebt").textContent = money(total);
-    }
+  const total = (data || []).reduce(
+    (sum, row) => sum + Number(row.outstanding_debt || 0),
+    0
+  );
+
+  $("totalDebt").textContent = money(total);
+}
 
     // --------------------------------------------------
     // START APPLICATION
