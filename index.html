@@ -739,110 +739,147 @@
         </section>
 
         <!-- OVERVIEW PAGE -->
-        <section id="overviewPage" class="page">
-          <div class="page-heading">
-            <div>
-              <h1>Business overview</h1>
-              <p>Welcome to your business workspace / Baga gara hojii keessanii dhuftan</p>
-       <button
-  class="primary-btn hidden"
-  id="backToOwnerBranchesBtn"
-  type="button"
->
-  ← All Branches
-</button>
-            </div>
-            <span class="pill green" id="connectionStatus">Connecting...</span>
-          </div>
+      
+<section id="overviewPage" class="page">
+  <div class="page-heading">
+    <div>
+      <h1 id="branchDashboardTitle">Branch Dashboard / Daashboordii Damee</h1>
+      <p id="branchDashboardSubtitle">
+        Manage daily branch operations / Hojii guyyaa damee bulchi
+      </p>
+      <button
+        class="primary-btn hidden"
+        id="backToOwnerBranchesBtn"
+        type="button"
+      >
+        ← All Branches / Dameewwan Hunda
+      </button>
+    </div>
+    <span class="pill green" id="connectionStatus">Connecting...</span>
+  </div>
 
-          <div class="overview-grid">
-            <div class="stat-card">
-              <div class="stat-label">Customers / Maamiltoota</div>
-              <div class="stat-value" id="customerCount">—</div>
-              <div class="stat-hint">Registered customers</div>
-            </div>
+  <section class="panel branch-identity">
+    <div>
+      <span class="branch-eyebrow">CURRENT WORKSPACE / IDDOO HOJII AMMAA</span>
+      <h2 id="currentBranchTitle">Branch workspace / Iddoo hojii damee</h2>
+      <p>All records in this workspace belong to this branch.</p>
+      <p>Galmeen hundi iddoo hojii damee kanaaf qofa.</p>
+    </div>
+    <span class="branch-mark">🏢</span>
+  </section>
 
-            <div class="stat-card">
-              <div class="stat-label">Customer debt / Liqii maamilaa</div>
-              <div class="stat-value" id="totalDebt">—</div>
-              <div class="stat-hint">From available credit records</div>
-            </div>
+  <div class="overview-grid branch-stats">
+    <div class="stat-card">
+      <div class="stat-label">Today's Sales / Gurgurtaa Har'aa</div>
+      <div class="stat-value" id="todaySalesValue">—</div>
+      <div class="stat-hint">Waiting for sales connection</div>
+    </div>
 
-            <div class="stat-card">
-              <div class="stat-label">Business currency</div>
-              <div class="stat-value">ETB</div>
-              <div class="stat-hint">Ethiopian Birr</div>
-            </div>
-          </div>
+    <div class="stat-card">
+      <div class="stat-label">Cash Balance / Hafe Maallaqaa</div>
+      <div class="stat-value" id="cashBalanceValue">—</div>
+      <div class="stat-hint">Waiting for daily cash records</div>
+    </div>
 
-          <section class="panel">
-            <div class="panel-heading">
-              <h2>Business workspace</h2>
-            </div>
+    <div class="stat-card">
+      <div class="stat-label">Outstanding Credit / Liqii Hafe</div>
+      <div class="stat-value" id="totalDebt">—</div>
+      <div class="stat-hint">Branch customer debts</div>
+    </div>
 
-            <div class="module-grid">
-              <button class="module-card" data-page="customers">
-                <span class="module-icon">♙</span>
-                <strong>Customers</strong>
-                <small>Maamiltoota · Customer records</small>
-              </button>
+    <div class="stat-card">
+      <div class="stat-label">Registered Customers / Maamiltoota</div>
+      <div class="stat-value" id="customerCount">—</div>
+      <div class="stat-hint">Organization customer directory</div>
+    </div>
+  </div>
 
-              <button class="module-card" data-page="sales">
-                <span class="module-icon">▣</span>
-                <strong>Sales</strong>
-                <small>Gurgurtaa · Sales transactions</small>
-              </button>
+  <section class="panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Daily Business Operations / Hojii Daldalaa Guyyaa</h2>
+        <p class="section-description">
+          Choose a section to manage this branch.
+          Kutaa hojii damee kana bulchuuf filadhu.
+        </p>
+      </div>
+    </div>
 
-              <button class="module-card" data-page="inventory">
-                <span class="module-icon">▦</span>
-                <strong>Inventory</strong>
-                <small>Kuusaa · Products and stock</small>
-              </button>
+    <div class="module-grid branch-module-grid">
 
-              <button class="module-card" data-page="purchases">
-                <span class="module-icon">🛒</span>
-                <strong>Purchases</strong>
-                <small>Bittaa · Supplier purchases</small>
-              </button>
+      <button class="module-card branch-module" data-page="goodsReceived">
+        <span class="module-icon">📦</span>
+        <strong>1. Goods Received</strong>
+        <strong>Meeshaalee Simataman</strong>
+        <small>Record deliveries, quantities, suppliers and purchase costs.</small>
+      </button>
 
-              <button class="module-card" data-page="finance">
-                <span class="module-icon">◈</span>
-                <strong>Finance</strong>
-                <small>Maallaqa · Income and expenses</small>
-              </button>
+      <button class="module-card branch-module" data-page="dailySales">
+        <span class="module-icon">🛒</span>
+        <strong>2. Daily Sales</strong>
+        <strong>Gurgurtaa Guyyaa</strong>
+        <small>Record products sold, quantities, prices and sales totals.</small>
+      </button>
 
-              <button class="module-card" data-page="reports">
-                <span class="module-icon">▤</span>
-                <strong>Reports</strong>
-                <small>Gabaasa · Business reports</small>
-              </button>
+      <button class="module-card branch-module" data-page="creditGiven">
+        <span class="module-icon">🤝</span>
+        <strong>3. Credit Given</strong>
+        <strong>Liqii Kenname</strong>
+        <small>Record customer credit, products, reasons and debt.</small>
+      </button>
 
-              <button class="module-card" data-page="team">
-                <span class="module-icon">♧</span>
-                <strong>Team</strong>
-                <small>Hojjettoota · Staff management</small>
-              </button>
-        
-              <button class="module-card hidden" id="branchDashboardTile" data-page="branches">
-                <span class="module-icon">🏢</span>
-                <strong>Branch Management</strong>
-                <small>Bulchiinsa Damee · Manage branches</small>
-              </button>
+      <button class="module-card branch-module" data-page="creditRepayments">
+        <span class="module-icon">💳</span>
+        <strong>4. Credit Repayments</strong>
+        <strong>Kaffaltii Liqii</strong>
+        <small>Record cash payments and returned goods.</small>
+      </button>
 
-              <button class="module-card" data-page="overview">
-                <span class="module-icon">⌂</span>
-                <strong>Overview</strong>
-                <small>Cuunfaa · Main dashboard</small>
-              </button>
-            </div>
-          </section>
+      <button class="module-card branch-module" data-page="dailyCash">
+        <span class="module-icon">💰</span>
+        <strong>5. Daily Cash & Budget</strong>
+        <strong>Maallaqa fi Baajata Guyyaa</strong>
+        <small>Opening cash, income, purchases, expenses and balance.</small>
+      </button>
 
-          <div class="notice">
-            <strong>System status:</strong>
-            Customer registration and customer records are connected.
-            Other business modules will be activated as their secure transaction workflows are completed.
-          </div>
-        </section>
+      <button class="module-card branch-module" data-page="dailySummary">
+        <span class="module-icon">📊</span>
+        <strong>6. Daily Business Summary</strong>
+        <strong>Cuunfaa Hojii Guyyaa</strong>
+        <small>Review sales, credit, cash, stock and daily closing.</small>
+      </button>
+
+      <button class="module-card branch-module" data-page="reportsAnalytics">
+        <span class="module-icon">📈</span>
+        <strong>7. Reports & Analytics</strong>
+        <strong>Gabaasa fi Xiinxala</strong>
+        <small>Daily, weekly and monthly reports, charts and history.</small>
+      </button>
+
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <h2>Customer Directory / Galmee Maamiltootaa</h2>
+    </div>
+    <p>
+      Customer records remain available for sales and credit operations.
+      Galmeen maamiltootaa hojii gurgurtaa fi liqiitiif ni jiraata.
+    </p>
+    <button class="secondary-btn" type="button"
+      onclick="showPage('customers')">
+      Open Customers / Maamiltoota Bani
+    </button>
+  </section>
+
+  <div class="notice">
+    <strong>Branch security / Nageenya damee:</strong>
+    Each branch has its own transactions, stock, cash and reports.
+    Dameen tokko tokko galmee gurgurtaa, kuusaa, maallaqaa fi gabaasa mataa isaa qaba.
+  </div>
+</section>
+
 
         <!-- CUSTOMERS PAGE -->
         <section id="customersPage" class="page hidden">
