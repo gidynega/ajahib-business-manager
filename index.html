@@ -1835,12 +1835,16 @@ function showPage(page) {
     $("goodsReceivedPage").classList.remove("hidden");
     loadGoodsReceivedPage();
 
+
   } else if (moduleNames[page]) {
     $("placeholderPage").classList.remove("hidden");
     $("placeholderTitle").textContent = moduleNames[page][0];
     $("placeholderSubtitle").textContent = moduleNames[page][1];
   }
+}
+
     document.querySelectorAll("[data-page]").forEach(btn => {
+
       btn.addEventListener("click", () => {
         showPage(btn.dataset.page);
       });
