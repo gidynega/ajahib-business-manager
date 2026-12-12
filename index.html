@@ -1204,6 +1204,109 @@
   </section>
 </section>
 
+
+<!-- PURCHASE ORDERS PAGE -->
+<section id="purchaseOrdersPage" class="page hidden">
+  <div class="page-heading">
+    <div>
+      <h1>Purchase Orders / Ajaja Bittaa</h1>
+      <p>Create purchase orders, submit them for approval and review their status.</p>
+    </div>
+    <button class="secondary-btn small-btn" id="purchaseOrdersBackBtn" type="button">
+      ← Overview / Cuunfaa
+    </button>
+  </div>
+
+  <section class="panel">
+    <h2>1. Order details / Odeeffannoo ajajaa</h2>
+
+    <div class="customer-form-grid">
+      <div class="field">
+        <label for="poSupplier">Supplier / Dhiyeessaa</label>
+        <select id="poSupplier">
+          <option value="">Loading suppliers...</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="poDestination">Destination / Bakka geejjibaa</label>
+        <select id="poDestination">
+          <option value="">Loading locations...</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="poDate">Order date / Guyyaa ajajaa</label>
+        <input id="poDate" type="date">
+      </div>
+
+      <div class="field">
+        <label for="poNotes">Notes / Yaadannoo</label>
+        <input id="poNotes" type="text" maxlength="500"
+          placeholder="Optional notes">
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <h2>2. Products / Meeshaalee</h2>
+      <button class="small-btn" id="poAddProductBtn" type="button">
+        + Add product / Meeshaa dabali
+      </button>
+    </div>
+
+    <div id="poProductRows">
+      <div class="empty">Loading products...</div>
+    </div>
+
+    <div class="notice" id="poTotal">
+      Order total: ETB 0.00
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>3. Save and submit / Olkaa'i fi ergi</h2>
+    <p class="muted">
+      Orders are saved as drafts first. Submit them for owner approval.
+      / Ajajni jalqaba akka wixineetti olkaa'ama; achiis hayyama abbaa dhaabbataaf ergi.
+    </p>
+
+    <button class="primary-btn full" id="poSaveBtn" type="button">
+      Save Draft / Wixinee Olkaa'i
+    </button>
+
+    <button class="secondary-btn full" id="poSubmitBtn" type="button" disabled>
+      Submit for Approval / Hayyamaaf Ergi
+    </button>
+
+    <div id="poStatus" class="status hidden"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <h2>4. Purchase order history / Seenaa ajaja bittaa</h2>
+      <button class="small-btn" id="poRefreshBtn" type="button">
+        Refresh
+      </button>
+    </div>
+    <div id="poHistory">
+      <div class="empty">Purchase orders will appear here.</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>5. Owner approvals / Hayyama abbaa dhaabbataa</h2>
+    <p class="muted">
+      Only the organization owner can approve submitted purchase orders.
+      / Ajaja bittaa ergame hayyamu kan danda'u abbaa dhaabbataa qofa.
+    </p>
+    <div id="poApprovalList">
+      <div class="empty">Pending approvals will appear here.</div>
+    </div>
+  </section>
+</section>
+
 <!-- OTHER MODULES NOT YET IMPLEMENTED -->
 <section id="placeholderPage" class="page hidden">
   <div class="page-heading">
