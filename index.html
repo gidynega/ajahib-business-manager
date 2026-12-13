@@ -3518,6 +3518,28 @@ $("goodsReceivedOrder").addEventListener("change", async event => {
 
 $("goodsReceivedSubmitBtn").addEventListener("click", submitGoodsReceived);
 
+// Purchase Orders event handlers
+$("purchaseOrdersBackBtn").addEventListener("click", () => {
+  showPage("overview");
+});
+
+$("poAddProductBtn").addEventListener("click", () => {
+  if (!purchaseOrderProducts.length) {
+    setPurchaseOrderStatus(
+      "No products available. / Meeshaan hin jiru.",
+      "error"
+    );
+    return;
+  }
+
+  addPurchaseOrderProductRow();
+});
+
+$("poRefreshBtn").addEventListener("click", async () => {
+  await loadPurchaseOrderOptions();
+});
+
+
     // --------------------------------------------------
     // START APPLICATION
     // --------------------------------------------------
