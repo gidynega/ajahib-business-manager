@@ -3620,6 +3620,59 @@ async function savePurchaseOrderDraft() {
   }
 }
 
+
+async function submitPurchaseOrderForApproval() {
+  if (!purchaseOrderCurrentId) {
+    setPurchaseOrderStatus(
+      "Save the draft first. / Jalqaba wixinee olkaa'i.",
+      "error"
+    );
+    return;
+  }
+
+  const button = $("poSubmitBtn");
+  button.disabled = true;
+  button.textContent = "Submitting...";
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      "submit_branch_purchase_order",
+      {
+        p_purchase_order_id: purchaseOrderCurrentId
+      }
+    );
+
+    if (error) throw error;
+
+    if (!data || data.success !== true) {
+      throw new Error(
+        data?.message || data?.error || "Submission was not confirmed."
+      );
+    }
+
+    setPurchaseOrderStatus(
+      "Order submitted successfully for owner approval.",
+      "success"
+    );
+
+    purchaseOrderCurrentId = null;
+    $("poSaveBtn").disabled = false;
+    $("poSaveBtn").textContent = "Save Draft / Wixinee Olkaa'i";
+
+    await loadPurchaseOrderOptions();
+
+  } catch (error) {
+    console.error("Purchase order submission error:", error);
+    setPurchaseOrderStatus(
+      "Could not submit order: " + error.message,
+      "error"
+    );
+    button.disabled = false;
+    button.textContent = "Submit for Approval / Hayyamaaf Ergi";
+  }
+}
+
+
 // Purchase Orders event handlers
 $("purchaseOrdersBackBtn").addEventListener("click", () => {
   showPage("overview");
@@ -3642,6 +3695,8 @@ $("poRefreshBtn").addEventListener("click", async () => {
 });
 
 $("poSaveBtn").addEventListener("click", savePurchaseOrderDraft);
+
+$("poSubmitBtn").addEventListener("click", submitPurchaseOrderForApproval);
 
 
     // --------------------------------------------------
