@@ -3518,6 +3518,108 @@ $("goodsReceivedOrder").addEventListener("change", async event => {
 
 $("goodsReceivedSubmitBtn").addEventListener("click", submitGoodsReceived);
 
+
+async function savePurchaseOrderDraft() {
+  const supplierId = $("poSupplier").value;
+  const destinationId = $("poDestination").value;
+  const orderDate = $("poDate").value;
+  const notes = $("poNotes").value.trim();
+
+  if (!supplierId || !destinationId || !orderDate) {
+    setPurchaseOrderStatus(
+      "Select supplier, destination and order date.",
+      "error"
+    );
+    return;
+  }
+
+  const items = [];
+  const rows = document.querySelectorAll("#poProductRows > div");
+  const usedProducts = new Set();
+
+  for (const row of rows) {
+    const productId = row.querySelector(".po-product")?.value;
+    const quantity = Number(row.querySelector(".po-quantity")?.value);
+    const unitCost = Number(row.querySelector(".po-cost")?.value);
+
+    if (!productId || !Number.isFinite(quantity) ||
+        quantity <= 0 || !Number.isFinite(unitCost) || unitCost < 0) {
+      setPurchaseOrderStatus(
+        "Complete every product, quantity and unit cost.",
+        "error"
+      );
+      return;
+    }
+
+    if (usedProducts.has(productId)) {
+      setPurchaseOrderStatus(
+        "Each product can only appear once in an order.",
+        "error"
+      );
+      return;
+    }
+
+    usedProducts.add(productId);
+
+    items.push({
+      product_id: productId,
+      quantity: quantity,
+      unit_cost: unitCost
+    });
+  }
+
+  if (!items.length) {
+    setPurchaseOrderStatus("Add at least one product.", "error");
+    return;
+  }
+
+  const button = $("poSaveBtn");
+  button.disabled = true;
+  button.textContent = "Saving draft...";
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      "create_branch_purchase_order",
+      {
+        p_organization_id: organizationId,
+        p_destination_location_id: destinationId,
+        p_supplier_id: supplierId,
+        p_order_date: orderDate,
+        p_items: items,
+        p_notes: notes || null
+      }
+    );
+
+    if (error) throw error;
+
+    if (!data || data.success !== true || !data.purchase_order_id) {
+      throw new Error(
+        data?.message || data?.error || "Draft was not confirmed."
+      );
+    }
+
+    purchaseOrderCurrentId = data.purchase_order_id;
+
+    $("poSubmitBtn").disabled = false;
+    button.textContent = "Draft Saved";
+
+    setPurchaseOrderStatus(
+      "Draft saved: " + data.purchase_number +
+      " · Total: " + money(data.total_amount),
+      "success"
+    );
+
+  } catch (error) {
+    console.error("Save purchase order error:", error);
+    setPurchaseOrderStatus(
+      "Could not save draft: " + error.message,
+      "error"
+    );
+    button.disabled = false;
+    button.textContent = "Save Draft / Wixinee Olkaa'i";
+  }
+}
+
 // Purchase Orders event handlers
 $("purchaseOrdersBackBtn").addEventListener("click", () => {
   showPage("overview");
