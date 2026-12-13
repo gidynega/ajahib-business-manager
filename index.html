@@ -3672,6 +3672,147 @@ async function submitPurchaseOrderForApproval() {
   }
 }
 
+async function loadPurchaseOrdersPage() {
+  if (!organizationId || !currentBranchId) return;
+
+  const history = $("poHistory");
+  const approvals = $("poApprovalList");
+
+  history.textContent = "Loading purchase orders...";
+  approvals.textContent = "Loading approvals...";
+
+  try {
+    const [ordersResult, suppliersResult, locationsResult] =
+      await Promise.all([
+        supabaseClient
+          .from("purchase_orders")
+          .select("*")
+          .eq("organization_id", organizationId)
+          .eq("purchase_type", "branch")
+          .order("created_at", { ascending: false }),
+
+        supabaseClient
+          .from("suppliers")
+          .select("id, supplier_name")
+          .eq("organization_id", organizationId),
+
+        supabaseClient
+          .from("inventory_locations")
+          .select("id, location_name")
+          .eq("organization_id", organizationId)
+      ]);
+
+    if (ordersResult.error) throw ordersResult.error;
+    if (suppliersResult.error) throw suppliersResult.error;
+    if (locationsResult.error) throw locationsResult.error;
+
+    const orders = ordersResult.data || [];
+    const suppliers = suppliersResult.data || [];
+    const locations = locationsResult.data || [];
+
+    const supplierNames = new Map(
+      suppliers.map(item => [item.id, item.supplier_name])
+    );
+
+    const locationNames = new Map(
+      locations.map(item => [item.id, item.location_name])
+    );
+
+    history.replaceChildren();
+
+    if (!orders.length) {
+      history.textContent = "No purchase orders found yet.";
+    }
+
+    orders.forEach(order => {
+      const card = document.createElement("div");
+      card.className = "notice";
+      card.style.marginBottom = "12px";
+
+      const heading = document.createElement("strong");
+      heading.textContent =
+        safeText(order.purchase_number) + " — " +
+        safeText(order.status);
+
+      const details = document.createElement("p");
+      details.textContent =
+        "Supplier: " +
+        safeText(supplierNames.get(order.supplier_id)) +
+        " | Destination: " +
+        safeText(locationNames.get(order.destination_location_id)) +
+        " | Date: " +
+        safeText(order.order_date) +
+        " | Total: " +
+        money(order.total_amount);
+
+      const notes = document.createElement("p");
+      notes.textContent = "Notes: " + safeText(order.notes);
+
+      card.append(heading, details, notes);
+      history.appendChild(card);
+    });
+
+    approvals.replaceChildren();
+
+    if (!isOrganizationOwner) {
+      approvals.textContent =
+        "Only the organization owner can review and approve orders.";
+      return;
+    }
+
+    const pendingOrders = orders.filter(
+      order => order.status === "pending_approval"
+    );
+
+    if (!pendingOrders.length) {
+      approvals.textContent = "No pending approvals.";
+      return;
+    }
+
+    pendingOrders.forEach(order => {
+      const card = document.createElement("div");
+      card.className = "notice";
+      card.style.marginBottom = "12px";
+
+      const heading = document.createElement("strong");
+      heading.textContent = safeText(order.purchase_number);
+
+      const details = document.createElement("p");
+      details.textContent =
+        "Supplier: " +
+        safeText(supplierNames.get(order.supplier_id)) +
+        " | Destination: " +
+        safeText(locationNames.get(order.destination_location_id)) +
+        " | Total: " +
+        money(order.total_amount);
+
+      const approveButton = document.createElement("button");
+      approveButton.type = "button";
+      approveButton.className = "primary-btn";
+      approveButton.textContent = "Approve / Hayyami";
+
+      approveButton.addEventListener("click", async () => {
+        approveButton.disabled = true;
+        approveButton.textContent = "Approving...";
+        await approvePurchaseOrder(order.id);
+        approveButton.disabled = false;
+        approveButton.textContent = "Approve / Hayyami";
+      });
+
+      card.append(heading, details, approveButton);
+      approvals.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error("Purchase order history error:", error);
+
+    history.textContent =
+      "Could not load purchase orders: " + error.message;
+
+    approvals.textContent =
+      "Could not load approvals.";
+  }
+}
 
 async function approvePurchaseOrder(orderId) {
   if (!isOrganizationOwner) {
