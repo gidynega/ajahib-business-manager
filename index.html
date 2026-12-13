@@ -3609,7 +3609,7 @@ async function savePurchaseOrderDraft() {
       " · Total: " + money(data.total_amount),
       "success"
     );
-
+await loadPurchaseOrdersPage();
   } catch (error) {
     console.error("Save purchase order error:", error);
     setPurchaseOrderStatus(
