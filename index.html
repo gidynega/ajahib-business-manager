@@ -2862,6 +2862,166 @@ async function loadDashboardDebt() {
 
 
 // --------------------------------------------------
+// PURCHASE ORDERS WORKSPACE
+// --------------------------------------------------
+let purchaseOrderProducts = [];
+let purchaseOrderSuppliers = [];
+let purchaseOrderLocations = [];
+let purchaseOrderCurrentId = null;
+let purchaseOrderItems = [];
+
+function setPurchaseOrderStatus(message, type = "") {
+  const status = $("poStatus");
+  if (!status) return;
+
+  status.textContent = message;
+  status.className = "status";
+  if (type) status.classList.add(type);
+}
+
+async function loadPurchaseOrderOptions() {
+  if (!organizationId || !currentBranchId) return;
+
+  const supplierSelect = $("poSupplier");
+  const destinationSelect = $("poDestination");
+
+  try {
+    const [suppliersResult, productsResult, locationsResult] =
+      await Promise.all([
+        supabaseClient
+          .from("suppliers")
+          .select("id, supplier_name")
+          .eq("organization_id", organizationId)
+          .eq("is_active", true)
+          .order("supplier_name"),
+
+        supabaseClient
+          .from("products")
+          .select("id, product_name, base_unit")
+          .eq("organization_id", organizationId)
+          .eq("is_active", true)
+          .order("product_name"),
+
+        supabaseClient
+          .from("inventory_locations")
+          .select("id, location_name, location_type, branch_id")
+          .eq("organization_id", organizationId)
+          .eq("is_active", true)
+          .eq("branch_id", currentBranchId)
+      ]);
+
+    if (suppliersResult.error) throw suppliersResult.error;
+    if (productsResult.error) throw productsResult.error;
+    if (locationsResult.error) throw locationsResult.error;
+
+    purchaseOrderSuppliers = suppliersResult.data || [];
+    purchaseOrderProducts = productsResult.data || [];
+    purchaseOrderLocations = locationsResult.data || [];
+
+    supplierSelect.replaceChildren(
+      new Option("Select supplier / Dhiyeessaa filadhu", "")
+    );
+
+    purchaseOrderSuppliers.forEach(supplier => {
+      supplierSelect.add(
+        new Option(supplier.supplier_name, supplier.id)
+      );
+    });
+
+    destinationSelect.replaceChildren(
+      new Option("Select destination / Bakka filadhu", "")
+    );
+
+    purchaseOrderLocations.forEach(location => {
+      destinationSelect.add(
+        new Option(location.location_name, location.id)
+      );
+    });
+
+    $("poProductRows").replaceChildren();
+
+    if (!purchaseOrderProducts.length) {
+      $("poProductRows").textContent =
+        "No active products found. / Meeshaan hojii irra jiru hin jiru.";
+    } else {
+      addPurchaseOrderProductRow();
+    }
+
+  } catch (error) {
+    console.error("Purchase order options error:", error);
+    setPurchaseOrderStatus(
+      "Could not load suppliers, products or locations: " +
+      (error.message || "Unknown error"),
+      "error"
+    );
+  }
+}
+
+function addPurchaseOrderProductRow() {
+  const container = $("poProductRows");
+  const row = document.createElement("div");
+  row.className = "customer-form-grid";
+  row.style.marginBottom = "12px";
+
+  const productSelect = document.createElement("select");
+  productSelect.className = "po-product";
+  productSelect.add(new Option("Select product / Meeshaa filadhu", ""));
+
+  purchaseOrderProducts.forEach(product => {
+    productSelect.add(
+      new Option(
+        product.product_name + " (" + product.base_unit + ")",
+        product.id
+      )
+    );
+  });
+
+  const quantityInput = document.createElement("input");
+  quantityInput.type = "number";
+  quantityInput.className = "po-quantity";
+  quantityInput.min = "0.001";
+  quantityInput.step = "0.001";
+  quantityInput.placeholder = "Quantity / Baay'ina";
+
+  const costInput = document.createElement("input");
+  costInput.type = "number";
+  costInput.className = "po-cost";
+  costInput.min = "0";
+  costInput.step = "0.01";
+  costInput.placeholder = "Unit cost / Gatii tokkoo";
+
+  const removeButton = document.createElement("button");
+  removeButton.type = "button";
+  removeButton.className = "secondary-btn small-btn";
+  removeButton.textContent = "Remove / Haqi";
+  removeButton.addEventListener("click", () => {
+    row.remove();
+    calculatePurchaseOrderTotal();
+  });
+
+  [productSelect, quantityInput, costInput].forEach(input => {
+    input.addEventListener("input", calculatePurchaseOrderTotal);
+    input.addEventListener("change", calculatePurchaseOrderTotal);
+  });
+
+  row.append(productSelect, quantityInput, costInput, removeButton);
+  container.appendChild(row);
+}
+
+function calculatePurchaseOrderTotal() {
+  let total = 0;
+
+  document.querySelectorAll("#poProductRows > div").forEach(row => {
+    const quantity = Number(row.querySelector(".po-quantity")?.value || 0);
+    const cost = Number(row.querySelector(".po-cost")?.value || 0);
+    total += quantity * cost;
+  });
+
+  $("poTotal").textContent =
+    "Order total / Waliigala ajajaa: " + money(total);
+}
+
+// --------------------------------------------------
 // GOODS RECEIVED WORKSPACE
 // --------------------------------------------------
 
