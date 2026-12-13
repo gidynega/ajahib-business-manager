@@ -3874,6 +3874,7 @@ $("poAddProductBtn").addEventListener("click", () => {
 
 $("poRefreshBtn").addEventListener("click", async () => {
   await loadPurchaseOrderOptions();
+  await loadPurchaseOrdersPage();
 });
 
 $("poSaveBtn").addEventListener("click", savePurchaseOrderDraft);
