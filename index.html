@@ -1953,6 +1953,7 @@ function showPage(page) {
 
     $("purchaseOrdersPage").classList.remove("hidden");
 loadPurchaseOrderOptions();
+loadPurchaseOrdersPage();
   } else if (moduleNames[page]) {
     $("placeholderPage").classList.remove("hidden");
     $("placeholderTitle").textContent = moduleNames[page][0];
