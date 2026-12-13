@@ -3673,6 +3673,46 @@ async function submitPurchaseOrderForApproval() {
 }
 
 
+async function approvePurchaseOrder(orderId) {
+  if (!isOrganizationOwner) {
+    alert("Only the organization owner can approve orders.");
+    return;
+  }
+
+  if (!confirm("Approve this purchase order? / Ajaja bittaa kana hayyamtaa?")) {
+    return;
+  }
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      "approve_branch_purchase_order",
+      {
+        p_purchase_order_id: orderId
+      }
+    );
+
+    if (error) throw error;
+
+    if (!data || data.success !== true) {
+      throw new Error(data?.message || data?.error || "Approval was not confirmed.");
+    }
+
+    setPurchaseOrderStatus(
+      "Purchase order approved successfully. / Ajajni bittaa hayyamameera.",
+      "success"
+    );
+
+    await loadPurchaseOrdersPage();
+
+  } catch (error) {
+    console.error("Purchase order approval error:", error);
+    setPurchaseOrderStatus(
+      "Could not approve order: " + error.message,
+      "error"
+    );
+  }
+}
+
 // Purchase Orders event handlers
 $("purchaseOrdersBackBtn").addEventListener("click", () => {
   showPage("overview");
