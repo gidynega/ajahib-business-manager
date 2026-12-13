@@ -3661,6 +3661,7 @@ async function submitPurchaseOrderForApproval() {
     $("poSaveBtn").textContent = "Save Draft / Wixinee Olkaa'i";
 
     await loadPurchaseOrderOptions();
+await loadPurchaseOrdersPage();
 
   } catch (error) {
     console.error("Purchase order submission error:", error);
