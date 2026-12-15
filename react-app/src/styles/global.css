@@ -298,3 +298,145 @@ body {
     font-size: 21px;
   }
 }
+
+
+/* AJAHIB PROFESSIONAL LOGIN */
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at top left, #263b60 0, transparent 42%),
+    radial-gradient(circle at bottom right, #30245c 0, transparent 40%),
+    #101426;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 36px;
+  background: rgba(25, 34, 59, 0.96);
+  border: 1px solid #384967;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.login-brand {
+  color: #65eee4;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 5px;
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.login-card h2 {
+  text-align: center;
+  margin: 0;
+  font-size: 25px;
+}
+
+.login-card > p {
+  text-align: center;
+  color: #aab4cc;
+  font-size: 14px;
+  margin: 10px 0 28px;
+}
+
+.login-card label {
+  display: block;
+  margin: 18px 0 8px;
+  color: #dce5f7;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.login-card input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #384967;
+  border-radius: 10px;
+  outline: none;
+  background: #101a30;
+  color: #ffffff;
+  font-size: 15px;
+}
+
+.login-card input:focus {
+  border-color: #65eee4;
+  box-shadow: 0 0 0 3px rgba(101, 238, 228, 0.1);
+}
+
+.login-card button {
+  width: 100%;
+  margin-top: 26px;
+  padding: 15px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #65eee4, #8187ff);
+  color: #101426;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.login-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.login-error {
+  margin-top: 16px;
+  padding: 12px;
+  background: #462633;
+  border: 1px solid #a84d65;
+  border-radius: 9px;
+  color: #ffb6c5;
+  font-size: 13px;
+}
+
+.login-footer {
+  margin-top: 25px;
+  text-align: center;
+  color: #8995b0;
+  font-size: 12px;
+}
+
+.app-message {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  background: #101426;
+}
+
+.app-message h2 {
+  color: #65eee4;
+}
+
+.app-message p {
+  color: #aab4cc;
+  max-width: 500px;
+  line-height: 1.6;
+}
+
+.app-message button {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 9px;
+  background: #65eee4;
+  color: #101426;
+  font-weight: bold;
+}
+
+@media (max-width: 480px) {
+  .login-card {
+    padding: 26px 20px;
+  }
+}
