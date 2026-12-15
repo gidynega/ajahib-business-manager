@@ -50,7 +50,13 @@ const modules = [
   }
 ];
 
+
+
 function Dashboard() {
+  function handleModuleClick(moduleTitle) {
+    alert(`${moduleTitle} workspace will be available soon.`);
+  }
+
   return (
     <div className="dashboard">
       <div className="dashboard-heading">
@@ -65,7 +71,13 @@ function Dashboard() {
 
       <div className="module-grid">
         {modules.map((module) => (
-          <article className="module-card" key={module.title}>
+          <article
+            className="module-card"
+            key={module.title}
+            onClick={() => handleModuleClick(module.title)}
+            role="button"
+            tabIndex={0}
+          >
             <div className="module-icon">
               {module.icon}
             </div>
