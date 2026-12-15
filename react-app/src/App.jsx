@@ -69,10 +69,15 @@ useEffect(() => {
   const activeBranch = isOwner ? selectedBranch : branch;
 
   return (
-    <MainLayout>
-      <Dashboard branch={activeBranch} />
-    </MainLayout>
-  );
+  <MainLayout
+    branch={activeBranch}
+    onBackToBranches={
+      isOwner ? () => setSelectedBranch(null) : undefined
+    }
+  >
+    <Dashboard branch={activeBranch} />
+  </MainLayout>
+);
 }
 
 export default App;
