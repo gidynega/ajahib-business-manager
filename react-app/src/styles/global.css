@@ -1,0 +1,49 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #101426;
+  color: #ffffff;
+}
+
+.app-container {
+  min-height: 100vh;
+  padding: 24px;
+}
+
+.app-header {
+  padding: 20px;
+  border-bottom: 1px solid #303955;
+}
+
+.app-header h1 {
+  margin: 0;
+  color: #65eee4;
+  letter-spacing: 3px;
+}
+
+.app-header p {
+  color: #aab4cc;
+}
+
+.welcome-section {
+  max-width: 700px;
+  margin: 50px auto;
+  padding: 28px;
+  background: #19223b;
+  border: 1px solid #303955;
+  border-radius: 16px;
+}
+
+.welcome-section h2 {
+  color: #8187ff;
+}
+
+.status {
+  margin-top: 24px;
+  color: #65eee4;
+}
