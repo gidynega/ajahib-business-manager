@@ -1,7 +1,11 @@
 
+import { useState } from "react";
+
 import MainLayout from "./layouts/MainLayout.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
+import OwnerBranchesPage from "./pages/OwnerBranchesPage.jsx";
+
 import { useAuth } from "./contexts/AuthContext.jsx";
 import { signOut } from "./services/authService.js";
 
@@ -9,9 +13,14 @@ function App() {
   const {
     user,
     organizationAccess,
+    organization,
+    isOwner,
+    branch,
     accessError,
     loading
   } = useAuth();
+
+  const [selectedBranch, setSelectedBranch] = useState(null);
 
   if (loading) {
     return (
@@ -31,7 +40,8 @@ function App() {
       <div className="app-message">
         <h2>Access Verification Failed</h2>
         <p>
-          {accessError || "Your organization access could not be verified."}
+          {accessError ||
+            "Your organization access could not be verified."}
         </p>
         <button onClick={() => signOut()}>
           Sign Out
@@ -40,9 +50,24 @@ function App() {
     );
   }
 
+  // Owners must select a branch manually.
+  if (isOwner && !selectedBranch) {
+    return (
+      <MainLayout>
+        <OwnerBranchesPage
+          organization={organization}
+          onSelectBranch={setSelectedBranch}
+        />
+      </MainLayout>
+    );
+  }
+
+  // Employees always use their assigned branch.
+  const activeBranch = isOwner ? selectedBranch : branch;
+
   return (
     <MainLayout>
-      <Dashboard />
+      <Dashboard branch={activeBranch} />
     </MainLayout>
   );
 }
