@@ -1,5 +1,9 @@
 
-function MainLayout({ children }) {
+function MainLayout({
+  children,
+  branch,
+  onBackToBranches
+}) {
   return (
     <div className="main-layout">
       <aside className="sidebar">
@@ -25,10 +29,22 @@ function MainLayout({ children }) {
         <header className="top-header">
           <div>
             <h3>Business Workspace</h3>
-            <p>Manage your business operations</p>
+            <p>
+              {branch?.branch_name || "Manage your business operations"}
+            </p>
           </div>
 
           <div className="header-right">
+            {onBackToBranches && (
+              <button
+                type="button"
+                className="switch-branch-button"
+                onClick={onBackToBranches}
+              >
+                ⇄ Switch Branch
+              </button>
+            )}
+
             <span className="online-status">
               ● System Ready
             </span>
