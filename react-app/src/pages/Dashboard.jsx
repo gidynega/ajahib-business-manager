@@ -1,6 +1,8 @@
 
 import { useState } from "react";
+
 import ModuleWorkspace from "./ModuleWorkspace.jsx";
+import GoodsReceivedPage from "./GoodsReceivedPage.jsx";
 
 const modules = [
   {
@@ -53,8 +55,18 @@ const modules = [
   }
 ];
 
-function Dashboard({ branch }) {
+function Dashboard({ branch, organization }) {
   const [selectedModule, setSelectedModule] = useState(null);
+
+  if (selectedModule?.title === "Goods Received") {
+    return (
+      <GoodsReceivedPage
+        organizationId={organization.id}
+        branchId={branch.id}
+        branchName={branch.branch_name}
+      />
+    );
+  }
 
   if (selectedModule) {
     return (
