@@ -75,7 +75,10 @@ useEffect(() => {
       isOwner ? () => setSelectedBranch(null) : undefined
     }
   >
-    <Dashboard branch={activeBranch} />
+    <Dashboard
+  branch={activeBranch}
+  organization={organization}
+/>
   </MainLayout>
 );
 }
