@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import MainLayout from "./layouts/MainLayout.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
@@ -21,6 +21,9 @@ function App() {
   } = useAuth();
 
   const [selectedBranch, setSelectedBranch] = useState(null);
+useEffect(() => {
+  setSelectedBranch(null);
+}, [user?.id]);
 
   if (loading) {
     return (
