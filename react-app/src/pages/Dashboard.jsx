@@ -1,0 +1,90 @@
+
+const modules = [
+  {
+    icon: "📦",
+    title: "Goods Received",
+    subtitle: "Meeshaalee Simataman",
+    description: "Record incoming goods and purchases."
+  },
+  {
+    icon: "🛒",
+    title: "Daily Sales",
+    subtitle: "Gurgurtaa Guyyaa",
+    description: "Record daily sales and goods used."
+  },
+  {
+    icon: "💳",
+    title: "Credit Given",
+    subtitle: "Liqii Kenname",
+    description: "Manage customer credit and debts."
+  },
+  {
+    icon: "💰",
+    title: "Credit Repayments",
+    subtitle: "Kaffaltii Liqii",
+    description: "Record customer debt repayments."
+  },
+  {
+    icon: "💵",
+    title: "Daily Cash & Budget",
+    subtitle: "Maallaqa fi Baajata Guyyaa",
+    description: "Manage daily cash and expenses."
+  },
+  {
+    icon: "📊",
+    title: "Daily Business Summary",
+    subtitle: "Cuunfaa Hojii Guyyaa",
+    description: "Review daily business performance."
+  },
+  {
+    icon: "📈",
+    title: "Reports & Analytics",
+    subtitle: "Gabaasa fi Xiinxala",
+    description: "Analyze business performance."
+  },
+  {
+    icon: "📝",
+    title: "Purchase Orders",
+    subtitle: "Ajaja Bittaa",
+    description: "Create and manage purchase orders."
+  }
+];
+
+function Dashboard() {
+  return (
+    <div className="dashboard">
+      <div className="dashboard-heading">
+        <div>
+          <h2>Business Dashboard</h2>
+          <p>Manage your daily business operations.</p>
+        </div>
+        <span className="branch-label">
+          All Branches
+        </span>
+      </div>
+
+      <div className="module-grid">
+        {modules.map((module) => (
+          <article className="module-card" key={module.title}>
+            <div className="module-icon">
+              {module.icon}
+            </div>
+
+            <h3>{module.title}</h3>
+            <span className="module-translation">
+              {module.subtitle}
+            </span>
+
+            <p>{module.description}</p>
+
+            <span className="module-action">
+              Open workspace →
+            </span>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default Dashboard;
