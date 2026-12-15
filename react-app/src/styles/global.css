@@ -30,6 +30,146 @@ body {
   color: #aab4cc;
 }
 
+
+/* AJAHIB MAIN LAYOUT */
+
+.main-layout {
+  min-height: 100vh;
+  display: flex;
+  background: #101426;
+}
+
+.sidebar {
+  width: 255px;
+  min-height: 100vh;
+  background: #151d32;
+  border-right: 1px solid #303955;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.brand {
+  padding: 8px 12px 30px;
+  border-bottom: 1px solid #303955;
+}
+
+.brand h2 {
+  margin: 0;
+  color: #65eee4;
+  letter-spacing: 3px;
+}
+
+.brand span {
+  display: block;
+  margin-top: 7px;
+  color: #aab4cc;
+  font-size: 12px;
+}
+
+.sidebar-nav {
+  padding-top: 25px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  color: #aab4cc;
+  text-decoration: none;
+  border-radius: 10px;
+}
+
+.nav-link.active {
+  background: #263552;
+  color: #65eee4;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 18px 12px;
+  border-top: 1px solid #303955;
+  color: #ffffff;
+}
+
+.sidebar-footer small {
+  display: block;
+  margin-top: 6px;
+  color: #8995b0;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.top-header {
+  min-height: 85px;
+  padding: 18px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #303955;
+}
+
+.top-header h3 {
+  margin: 0;
+}
+
+.top-header p {
+  margin: 6px 0 0;
+  color: #8995b0;
+  font-size: 13px;
+}
+
+.online-status {
+  color: #65eee4;
+  font-size: 12px;
+}
+
+.page-content {
+  padding: 28px;
+}
+
+@media (max-width: 700px) {
+  .sidebar {
+    width: 76px;
+    padding: 20px 8px;
+  }
+
+  .brand {
+    padding: 8px 2px 20px;
+    text-align: center;
+  }
+
+  .brand h2 {
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+
+  .brand span,
+  .sidebar-footer,
+  .nav-link:not(.active) {
+    display: none;
+  }
+
+  .nav-link {
+    justify-content: center;
+    padding: 14px 5px;
+  }
+
+  .page-content {
+    padding: 16px;
+  }
+
+  .top-header {
+    padding: 16px;
+  }
+}
+
+
 .welcome-section {
   max-width: 700px;
   margin: 50px auto;
