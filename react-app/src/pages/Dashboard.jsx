@@ -52,7 +52,7 @@ const modules = [
 
 
 
-function Dashboard() {
+function Dashboard({ branch }) {
   function handleModuleClick(moduleTitle) {
     alert(`${moduleTitle} workspace will be available soon.`);
   }
@@ -65,8 +65,8 @@ function Dashboard() {
           <p>Manage your daily business operations.</p>
         </div>
         <span className="branch-label">
-          All Branches
-        </span>
+  {branch?.branch_name || "Branch Workspace"}
+</span>
       </div>
 
       <div className="module-grid">
