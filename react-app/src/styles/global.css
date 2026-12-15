@@ -440,3 +440,35 @@ body {
     padding: 26px 20px;
   }
 }
+
+/* OWNER SWITCH BRANCH BUTTON */
+
+.switch-branch-button {
+  padding: 10px 14px;
+  border: 1px solid #65eee4;
+  border-radius: 9px;
+  background: rgba(101, 238, 228, 0.1);
+  color: #65eee4;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.switch-branch-button:hover {
+  background: rgba(101, 238, 228, 0.2);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+  .switch-branch-button {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+}
