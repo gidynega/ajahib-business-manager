@@ -1,0 +1,38 @@
+
+name: Ajahib React Build Check
+
+on:
+  push:
+    branches:
+      - react-migration
+    paths:
+      - "react-app/**"
+      - ".github/workflows/react-build.yml"
+  pull_request:
+    branches:
+      - react-migration
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: react-app
+
+    steps:
+      - name: Get source code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: react-app/package.json
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build React application
+        run: npm run build
