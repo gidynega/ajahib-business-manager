@@ -1,4 +1,7 @@
 
+import { useState } from "react";
+import ModuleWorkspace from "./ModuleWorkspace.jsx";
+
 const modules = [
   {
     icon: "📦",
@@ -50,11 +53,16 @@ const modules = [
   }
 ];
 
-
-
 function Dashboard({ branch }) {
-  function handleModuleClick(moduleTitle) {
-    alert(`${moduleTitle} workspace will be available soon.`);
+  const [selectedModule, setSelectedModule] = useState(null);
+
+  if (selectedModule) {
+    return (
+      <ModuleWorkspace
+        module={selectedModule}
+        onBack={() => setSelectedModule(null)}
+      />
+    );
   }
 
   return (
@@ -64,25 +72,26 @@ function Dashboard({ branch }) {
           <h2>Business Dashboard</h2>
           <p>Manage your daily business operations.</p>
         </div>
+
         <span className="branch-label">
-  {branch?.branch_name || "Branch Workspace"}
-</span>
+          {branch?.branch_name || "Branch Workspace"}
+        </span>
       </div>
 
       <div className="module-grid">
         {modules.map((module) => (
-          <article
+          <button
+            type="button"
             className="module-card"
             key={module.title}
-            onClick={() => handleModuleClick(module.title)}
-            role="button"
-            tabIndex={0}
+            onClick={() => setSelectedModule(module)}
           >
             <div className="module-icon">
               {module.icon}
             </div>
 
             <h3>{module.title}</h3>
+
             <span className="module-translation">
               {module.subtitle}
             </span>
@@ -92,7 +101,7 @@ function Dashboard({ branch }) {
             <span className="module-action">
               Open workspace →
             </span>
-          </article>
+          </button>
         ))}
       </div>
     </div>
