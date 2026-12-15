@@ -27,14 +27,18 @@ function GoodsReceivedPage({
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  const [receiptNumber] = useState(() => {
-    const branchCode = (branchName || "BRANCH")
-      .replace(/[^a-zA-Z0-9]/g, "")
-      .toUpperCase()
-      .slice(0, 8);
+  function generateReceiptNumber() {
+  const branchCode = (branchName || "BRANCH")
+    .replace(/[^a-zA-Z0-9]/g, "")
+    .toUpperCase()
+    .slice(0, 8);
 
-    return `GR-${branchCode}-${Date.now()}`;
-  });
+  return `GR-${branchCode}-${Date.now()}`;
+}
+
+const [receiptNumber, setReceiptNumber] = useState(
+  generateReceiptNumber
+);
 
   async function loadPageData() {
     try {
@@ -153,6 +157,7 @@ function GoodsReceivedPage({
       setItems([]);
       setQuantities({});
       setNotes("");
+      setReceiptNumber(generateReceiptNumber());
 
       await loadPageData();
     } catch (err) {
