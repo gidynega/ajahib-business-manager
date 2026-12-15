@@ -187,3 +187,114 @@ body {
   margin-top: 24px;
   color: #65eee4;
 }
+
+
+/* AJAHIB BUSINESS DASHBOARD */
+
+.dashboard-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+
+.dashboard-heading h2 {
+  margin: 0;
+  font-size: 25px;
+  color: #ffffff;
+}
+
+.dashboard-heading p {
+  color: #aab4cc;
+  margin: 9px 0 0;
+  font-size: 14px;
+}
+
+.branch-label {
+  padding: 10px 16px;
+  background: #202d49;
+  border: 1px solid #384967;
+  border-radius: 9px;
+  color: #65eee4;
+  font-size: 13px;
+}
+
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.module-card {
+  min-width: 0;
+  padding: 22px;
+  background: #19223b;
+  border: 1px solid #303955;
+  border-radius: 15px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.module-card:hover {
+  border-color: #65eee4;
+  transform: translateY(-3px);
+}
+
+.module-icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #263552;
+  border-radius: 12px;
+  font-size: 24px;
+}
+
+.module-card h3 {
+  margin: 18px 0 6px;
+  font-size: 17px;
+  color: #ffffff;
+}
+
+.module-translation {
+  color: #65eee4;
+  font-size: 12px;
+}
+
+.module-card p {
+  min-height: 38px;
+  color: #aab4cc;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.module-action {
+  display: inline-block;
+  margin-top: 12px;
+  color: #8187ff;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+@media (max-width: 900px) {
+  .module-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .module-grid {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .module-card {
+    padding: 18px;
+  }
+
+  .dashboard-heading h2 {
+    font-size: 21px;
+  }
+}
