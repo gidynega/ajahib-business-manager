@@ -177,7 +177,8 @@ const [receiptNumber, setReceiptNumber] = useState(
   }
 
   return (
-   <div className="dashboard-heading">
+  <div className="dashboard">
+    <div className="dashboard-heading">
   <div>
     <h2>Goods Received</h2>
     <p>Meeshaalee Simataman</p>
