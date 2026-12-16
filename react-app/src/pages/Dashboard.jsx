@@ -64,6 +64,7 @@ function Dashboard({ branch, organization }) {
         organizationId={organization.id}
         branchId={branch.id}
         branchName={branch.branch_name}
+       onBack={() => setSelectedModule(null)}
       />
     );
   }
