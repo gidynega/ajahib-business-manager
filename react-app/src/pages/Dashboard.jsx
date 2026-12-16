@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import ModuleWorkspace from "./ModuleWorkspace.jsx";
 import GoodsReceivedPage from "./GoodsReceivedPage.jsx";
+import ProductRegistrationPage from "./ProductRegistrationPage.jsx";
 
 const modules = [
   {
@@ -10,6 +11,12 @@ const modules = [
     title: "Goods Received",
     subtitle: "Meeshaalee Simataman",
     description: "Record incoming goods and purchases."
+  },
+  {
+    icon: "🏷️",
+    title: "Product Registration",
+    subtitle: "Galmeessa Meeshaalee",
+    description: "Register products, units and selling prices."
   },
   {
     icon: "🛒",
@@ -64,7 +71,18 @@ function Dashboard({ branch, organization }) {
         organizationId={organization.id}
         branchId={branch.id}
         branchName={branch.branch_name}
-       onBack={() => setSelectedModule(null)}
+        onBack={() => setSelectedModule(null)}
+      />
+    );
+  }
+
+  if (selectedModule?.title === "Product Registration") {
+    return (
+      <ProductRegistrationPage
+        organizationId={organization.id}
+        branchId={branch.id}
+        branchName={branch.branch_name}
+        onBack={() => setSelectedModule(null)}
       />
     );
   }
