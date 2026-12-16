@@ -11,7 +11,8 @@ import {
 function GoodsReceivedPage({
   organizationId,
   branchId,
-  branchName
+  branchName,
+  onBack
 }) {
   const [orders, setOrders] = useState([]);
   const [history, setHistory] = useState([]);
@@ -176,17 +177,20 @@ const [receiptNumber, setReceiptNumber] = useState(
   }
 
   return (
-    <div className="dashboard">
-      <div className="dashboard-heading">
-        <div>
-          <h2>Goods Received</h2>
-          <p>Meeshaalee Simataman</p>
-        </div>
+   <div className="dashboard-heading">
+  <div>
+    <h2>Goods Received</h2>
+    <p>Meeshaalee Simataman</p>
+  </div>
 
-        <span className="branch-label">
-          {branchName || "Branch"}
-        </span>
-      </div>
+  <button
+    type="button"
+    className="switch-branch-button"
+    onClick={onBack}
+  >
+    ← Back to Dashboard
+  </button>
+</div>
 
       {error && (
         <div className="login-error">
