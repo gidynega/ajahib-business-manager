@@ -1342,6 +1342,88 @@
 </section>
 
 
+<!-- MONEY RECEIVED BY OWNER PAGE -->
+<section id="ownerMoneyReceivedPage" class="page hidden">
+  <div class="page-heading">
+    <div>
+      <h1>Money Received by Owner</h1>
+      <p>Maallaqa Abbaa Qabeenyaa Fudhate</p>
+    </div>
+    <button class="secondary-btn small-btn" type="button"
+      onclick="showPage('overview')">
+      ← Overview
+    </button>
+  </div>
+
+  <section class="panel">
+    <h2>Record Money Received / Maallaqa Galmeessi</h2>
+
+    <div class="form-grid">
+      <label>
+        Payment Date / Guyyaa
+        <input type="date" id="ownerMoneyDate">
+      </label>
+
+      <label>
+        Amount (ETB) / Hanga
+        <input type="number" id="ownerMoneyAmount"
+          placeholder="Enter amount" min="0" step="0.01">
+      </label>
+
+      <label>
+        Payment Method / Karaa Kaffaltii
+        <select id="ownerMoneyMethod">
+          <option value="">Select method</option>
+          <option value="cash">Cash / Maallaqa harkaa</option>
+          <option value="transfer">Bank Transfer / Dabarsa baankii</option>
+        </select>
+      </label>
+
+      <label>
+        Reference or Note / Ibsa
+        <input type="text" id="ownerMoneyReference"
+          placeholder="Transaction reference or note">
+      </label>
+    </div>
+
+    <button class="primary-btn" type="button" disabled>
+      Save Payment / Kaffaltii Galmeessi
+    </button>
+
+    <p class="muted">
+      Saving will be enabled after database connection.
+    </p>
+  </section>
+
+  <div class="overview-grid">
+    <div class="stat-card">
+      <div class="stat-label">Cash Received / Cash</div>
+      <div class="stat-value">0.00 ETB</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">Bank Transfers / Transfer</div>
+      <div class="stat-value">0.00 ETB</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">Total Received / Waliigala</div>
+      <div class="stat-value">0.00 ETB</div>
+    </div>
+  </div>
+
+  <section class="panel">
+    <h2>Payment History / Seenaa Kaffaltii</h2>
+    <p class="muted">
+      Received payments will appear here after database connection.
+    </p>
+    <div class="empty">
+      No payment records yet.
+    </div>
+  </section>
+</section>
+<!-- END MONEY RECEIVED BY OWNER PAGE -->
+
       </main>
     </div>
 
