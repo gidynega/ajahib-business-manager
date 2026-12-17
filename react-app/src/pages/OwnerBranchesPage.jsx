@@ -1,8 +1,11 @@
-
 import { useEffect, useState } from "react";
 import { getActiveBranches } from "../services/branchService.js";
 
-function OwnerBranchesPage({ organization, onSelectBranch }) {
+function OwnerBranchesPage({
+  organization,
+  onSelectBranch,
+  onOpenCentralSupply
+}) {
   const [branches, setBranches] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -93,6 +96,28 @@ function OwnerBranchesPage({ organization, onSelectBranch }) {
             </span>
           </button>
         ))}
+
+        <button
+          type="button"
+          className="module-card"
+          onClick={onOpenCentralSupply}
+        >
+          <span className="module-icon">🏬</span>
+
+          <h3>Central Supply</h3>
+
+          <span className="module-translation">
+            Kuusaa Giddugaleessaa
+          </span>
+
+          <p>
+            Manage central purchasing and supply.
+          </p>
+
+          <span className="module-action">
+            Open Workspace →
+          </span>
+        </button>
       </div>
     </div>
   );
