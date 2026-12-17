@@ -1342,8 +1342,12 @@
     <nav class="mobile-nav">
   <button data-page="overview"><span>⌂</span>Home</button>
   <button data-page="customers"><span>♙</span>Customers</button>
-  <button data-page="sales"><span>▣</span>Sales</button>
-  <button data-page="inventory"><span>▦</span>Stock</button>
+  
+<button class="hidden" id="mobileCentralSupplyNavBtn"
+        data-page="centralSupply">
+  <span>🏬</span>Central Supply
+</button>
+
   <button class="hidden" id="mobileTeamNavBtn" data-page="team">
   <span>♧</span>Hojjettoota
 </button>
@@ -1886,7 +1890,11 @@ const moduleNames = {
   team: [
     "Team / Hojjettoota",
     "Employees, responsibilities, roles and permissions."
-  ]
+  ],
+centralSupply: [
+  "Central Supply / Dhiyeessii Giddugaleessaa",
+  "Central stock and supply management for all branches."
+]
 };
 
     
