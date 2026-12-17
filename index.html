@@ -1902,7 +1902,15 @@ function showPage(page) {
   document.querySelectorAll(".page").forEach(el => {
     el.classList.add("hidden");
   });
+  const showOwnerTools =
+    isOrganizationOwner &&
+    !currentBranchId &&
+    ["ownerBranches", "centralSupply", "team", "branches"].includes(page);
 
+  $("centralSupplyNavBtn").classList.toggle("hidden", !showOwnerTools);
+  $("mobileCentralSupplyNavBtn").classList.toggle("hidden", !showOwnerTools);
+  $("teamNavBtn").classList.toggle("hidden", !showOwnerTools);
+  $("mobileTeamNavBtn").classList.toggle("hidden", !showOwnerTools);
   document.querySelectorAll("[data-page]").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.page === page);
   });
