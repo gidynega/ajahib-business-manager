@@ -4,6 +4,7 @@ import { useState } from "react";
 import ModuleWorkspace from "./ModuleWorkspace.jsx";
 import GoodsReceivedPage from "./GoodsReceivedPage.jsx";
 import ProductRegistrationPage from "./ProductRegistrationPage.jsx";
+import ProductOrderPage from "./ProductOrderPage.jsx";
 
 const modules = [
   {
@@ -17,6 +18,12 @@ const modules = [
     title: "Product Registration",
     subtitle: "Galmeessa Meeshaalee",
     description: "Register products, units and selling prices."
+  },
+  {
+    icon: "📝",
+    title: "Product Order",
+    subtitle: "Ajaja Meeshaalee",
+    description: "Order products from Central Supply."
   },
   {
     icon: "🛒",
@@ -55,7 +62,7 @@ const modules = [
     description: "Analyze business performance."
   },
   {
-    icon: "📝",
+    icon: "🛒",
     title: "Purchase Orders",
     subtitle: "Ajaja Bittaa",
     description: "Create and manage purchase orders."
@@ -79,6 +86,17 @@ function Dashboard({ branch, organization }) {
   if (selectedModule?.title === "Product Registration") {
     return (
       <ProductRegistrationPage
+        organizationId={organization.id}
+        branchId={branch.id}
+        branchName={branch.branch_name}
+        onBack={() => setSelectedModule(null)}
+      />
+    );
+  }
+
+  if (selectedModule?.title === "Product Order") {
+    return (
+      <ProductOrderPage
         organizationId={organization.id}
         branchId={branch.id}
         branchName={branch.branch_name}
