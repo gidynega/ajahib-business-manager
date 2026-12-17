@@ -2062,7 +2062,7 @@ function showPage(page) {
     $("goodsReceivedPage").classList.remove("hidden");
     loadGoodsReceivedPage();
 
-  } else if (page === "purchases") {
+    } else if (page === "purchases") {
     if (!currentBranchId || !organizationId) {
       alert("Open a branch workspace first. / Duraan damee tokko bani.");
       showPage(isOrganizationOwner ? "ownerBranches" : "overview");
@@ -2070,8 +2070,18 @@ function showPage(page) {
     }
 
     $("purchaseOrdersPage").classList.remove("hidden");
-loadPurchaseOrderOptions();
-loadPurchaseOrdersPage();
+    loadPurchaseOrderOptions();
+    loadPurchaseOrdersPage();
+
+  } else if (page === "ownerMoneyReceived") {
+    if (!currentBranchId) {
+      alert("Open a branch workspace first.");
+      showPage(isOrganizationOwner ? "ownerBranches" : "overview");
+      return;
+    }
+
+    $("ownerMoneyReceivedPage").classList.remove("hidden");
+
   } else if (moduleNames[page]) {
     $("placeholderPage").classList.remove("hidden");
     $("placeholderTitle").textContent = moduleNames[page][0];
