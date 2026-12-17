@@ -1,6 +1,5 @@
 
 import { useEffect, useState } from "react";
-import { getBranchProducts } from "../services/productService.js";
 import { supabaseClient } from "../services/supabase.js";
 
 function ProductOrderPage({
@@ -26,27 +25,32 @@ function ProductOrderPage({
         setLoading(true);
         setError("");
 
-        const data = await getBranchProducts(
-          organizationId,
-          branchId
-        );
+        const { data, error: productsError } =
+          await supabaseClient
+            .from("products")
+            .select(
+              "id, product_name, sku, base_unit, is_active"
+            )
+            .eq("organization_id", organizationId)
+            .eq("is_active", true)
+            .order("product_name");
 
-        setProducts(
-          data.filter(
-            item =>
-              item.is_available &&
-              item.product?.is_active
-          )
-        );
+        if (productsError) throw productsError;
+
+        setProducts(data || []);
       } catch (err) {
-        setError(err.message || "Could not load products.");
+        setError(
+          err.message || "Could not load registered products."
+        );
       } finally {
         setLoading(false);
       }
     }
 
-    loadProducts();
-  }, [organizationId, branchId]);
+    if (organizationId) {
+      loadProducts();
+    }
+  }, [organizationId]);
 
   function updateQuantity(productId, value) {
     setQuantities(previous => ({
@@ -72,11 +76,11 @@ function ProductOrderPage({
     }
 
     const orderItems = products
-      .filter(item => Number(quantities[item.product_id]) > 0)
+      .filter(item => Number(quantities[item.id]) > 0)
       .map(item => ({
         organization_id: organizationId,
-        product_id: item.product_id,
-        quantity_ordered: Number(quantities[item.product_id])
+        product_id: item.id,
+        quantity_ordered: Number(quantities[item.id])
       }));
 
     if (orderItems.length === 0) {
@@ -111,9 +115,7 @@ function ProductOrderPage({
         throw new Error("Please sign in again.");
       }
 
-      const orderNumber =
-        "PO-" +
-        Date.now().toString();
+      const orderNumber = "PO-" + Date.now().toString();
 
       const { data: order, error: orderError } =
         await supabaseClient
@@ -145,7 +147,7 @@ function ProductOrderPage({
 
       if (itemsError) {
         throw new Error(
-          "The order was created, but its product items could not be saved. " +
+          "Order created, but product items could not be saved. " +
           itemsError.message
         );
       }
@@ -159,10 +161,7 @@ function ProductOrderPage({
       );
     } catch (err) {
       setError(
-        err.message ||
-        (createdOrder
-          ? "Order created, but product items were not saved."
-          : "Could not submit the order.")
+        err.message || "Could not submit the order."
       );
     } finally {
       setSaving(false);
@@ -189,8 +188,8 @@ function ProductOrderPage({
       <div className="goods-panel">
         <h3>New Product Order</h3>
         <p>
-          Select products and quantities to request from
-          Central Supply.
+          Select any active registered product and enter
+          the quantity required by your branch.
         </p>
 
         <form onSubmit={handleSubmit}>
@@ -220,11 +219,10 @@ function ProductOrderPage({
           <h3>Available Products</h3>
 
           {loading ? (
-            <p>Loading products...</p>
+            <p>Loading registered products...</p>
           ) : products.length === 0 ? (
             <div className="goods-empty">
-              No available registered products were found
-              for this branch.
+              No active registered products were found.
             </div>
           ) : (
             <div className="goods-table-wrap">
@@ -239,27 +237,25 @@ function ProductOrderPage({
 
                 <tbody>
                   {products.map(item => (
-                    <tr key={item.product_id}>
+                    <tr key={item.id}>
                       <td>
-                        {item.product.product_name}
+                        {item.product_name}
                         <small>
-                          {item.product.sku || "No SKU"}
+                          {item.sku || "No SKU"}
                         </small>
                       </td>
 
-                      <td>{item.product.base_unit}</td>
+                      <td>{item.base_unit || "-"}</td>
 
                       <td>
                         <input
                           type="number"
                           min="0"
                           step="0.001"
-                          value={
-                            quantities[item.product_id] || ""
-                          }
+                          value={quantities[item.id] || ""}
                           onChange={event =>
                             updateQuantity(
-                              item.product_id,
+                              item.id,
                               event.target.value
                             )
                           }
