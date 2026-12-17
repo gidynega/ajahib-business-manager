@@ -3184,6 +3184,55 @@ function goodsReceivedResetItems(message) {
   $("goodsReceivedSubmitBtn").disabled = true;
 }
 
+async function loadGoodsReceivedSuppliers() {
+  const select = $("goodsReceivedSupplier");
+
+  select.innerHTML =
+    '<option value="">Loading suppliers...</option>';
+
+  if (!organizationId) {
+    select.innerHTML =
+      '<option value="">Organization not found</option>';
+    return;
+  }
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("suppliers")
+      .select("id, supplier_name")
+      .eq("organization_id", organizationId)
+      .eq("is_active", true)
+      .order("supplier_name", { ascending: true });
+
+    if (error) throw error;
+
+    select.innerHTML =
+      '<option value="">Select actual supplier</option>';
+
+    (data || []).forEach(supplier => {
+      const option = document.createElement("option");
+      option.value = supplier.id;
+      option.textContent = supplier.supplier_name;
+      select.appendChild(option);
+    });
+
+    if (!data || data.length === 0) {
+      select.innerHTML =
+        '<option value="">No active suppliers found</option>';
+    }
+
+  } catch (error) {
+    console.error("Supplier loading error:", error);
+    select.innerHTML =
+      '<option value="">Could not load suppliers</option>';
+
+    goodsReceivedStatus(
+      "Could not load suppliers: " + error.message,
+      "error"
+    );
+  }
+}
+
 async function loadGoodsReceivedPage() {
   $("goodsReceivedBranch").textContent =
     currentBranchName || "Current branch";
@@ -3205,7 +3254,8 @@ async function loadGoodsReceivedPage() {
 
   hideStatus("goodsReceivedStatus");
 
-  await loadGoodsReceivedOrders();
+await loadGoodsReceivedSuppliers();
+await loadGoodsReceivedOrders();
   await loadGoodsReceivedHistory();
 }
 
