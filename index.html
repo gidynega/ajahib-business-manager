@@ -695,10 +695,9 @@
           <span class="nav-icon">▤</span> Reports / Gabaasa
         </button>
 
-        <button class="nav-btn" data-page="team">
-          <span class="nav-icon">♧</span> Team / Hojjettoota
-        </button>
-   
+     <button class="nav-btn hidden" id="teamNavBtn" data-page="team">
+  <span class="nav-icon">♧</span> Team / Hojjettoota
+</button>
 <button class="nav-btn hidden" id="branchNavBtn" data-page="branches">
   <span class="nav-icon">🏢</span> Branch Management / Bulchiinsa Damee
 </button>
@@ -1346,7 +1345,9 @@
   <button data-page="customers"><span>♙</span>Customers</button>
   <button data-page="sales"><span>▣</span>Sales</button>
   <button data-page="inventory"><span>▦</span>Stock</button>
-  <button data-page="team"><span>♧</span>Hojjettoota</button>
+  <button class="hidden" id="mobileTeamNavBtn" data-page="team">
+  <span>♧</span>Hojjettoota
+</button>
 </nav>
   </div>
 
@@ -2097,6 +2098,15 @@ async function loadOrganizationAndCustomers() {
     }
 
    $("branchNavBtn").classList.toggle(
+  "hidden",
+  !isOrganizationOwner
+);
+     $("teamNavBtn").classList.toggle(
+  "hidden",
+  !isOrganizationOwner
+);
+
+$("mobileTeamNavBtn").classList.toggle(
   "hidden",
   !isOrganizationOwner
 );
