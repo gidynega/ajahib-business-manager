@@ -1189,6 +1189,33 @@
         Select a purchase order to load its items.
       </div>
     </div>
+ 
+ <!-- RECEIPT SUMMARY -->
+<div class="panel" id="goodsReceivedSummary" style="margin-top:15px;">
+  <h3>Receipt Summary / Cuunfaa Simannaa</h3>
+
+  <div class="overview-grid">
+    <div class="stat-card">
+      <div class="stat-label">Total Items Received</div>
+      <div class="stat-value" id="grTotalItems">0</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">Total Quantity</div>
+      <div class="stat-value" id="grTotalQuantity">0</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">Total Purchase Cost</div>
+      <div class="stat-value" id="grTotalCost">0.00 ETB</div>
+    </div>
+  </div>
+
+  <p class="muted">
+    Values update automatically when received quantities are entered.
+  </p>
+</div>
+<!-- END RECEIPT SUMMARY -->
 
     <div class="notice">
       Enter only the quantity physically received. Unit costs come from the approved purchase order and cannot be changed here.
@@ -3380,22 +3407,59 @@ async function loadGoodsReceivedOrderItems(orderId) {
   }
 }
 
+
+function updateGoodsReceivedSummary() {
+  const inputs = [
+    ...$("goodsReceivedItems").querySelectorAll(
+      "input[data-order-item-id]"
+    )
+  ];
+
+  let totalItems = 0;
+  let totalQuantity = 0;
+  let totalCost = 0;
+
+  inputs.forEach(input => {
+    const quantity = Math.max(0, Number(input.value || 0));
+    const unitCost = Number(input.dataset.unitCost || 0);
+
+    if (quantity > 0) {
+      totalItems++;
+      totalQuantity += quantity;
+      totalCost += quantity * unitCost;
+    }
+
+    const lineCost = input.parentElement.querySelector(
+      ".gr-line-cost"
+    );
+
+    if (lineCost) {
+      lineCost.textContent =
+        "Received cost: " + money(quantity * unitCost);
+    }
+  });
+
+  $("grTotalItems").textContent = totalItems;
+  $("grTotalQuantity").textContent =
+    totalQuantity.toLocaleString();
+
+  $("grTotalCost").textContent = money(totalCost);
+}
+
 function renderGoodsReceivedItems() {
   const container = $("goodsReceivedItems");
   container.innerHTML = "";
 
-  const remainingItems = goodsReceivedOrderItems.filter(
-    item => item.remaining > 0
-  );
-
-  if (!remainingItems.length) {
+  if (!goodsReceivedOrderItems.length) {
     container.innerHTML =
-      '<div class="empty">All items in this order have already been received.</div>';
+      '<div class="empty">No products found in this purchase order.</div>';
+
     $("goodsReceivedSubmitBtn").disabled = true;
+    updateGoodsReceivedSummary();
     return;
   }
 
-  remainingItems.forEach(item => {
+  goodsReceivedOrderItems.forEach(item => {
     const card = document.createElement("div");
     card.className = "customer-item";
 
@@ -3403,32 +3467,57 @@ function renderGoodsReceivedItems() {
     name.textContent =
       item.product?.product_name || "Unknown product";
 
-    const details = document.createElement("small");
+    const unit = item.product?.base_unit || "units";
+
+    const details = document.createElement("div");
+    details.style.marginTop = "8px";
+    details.style.lineHeight = "1.8";
+
     details.textContent =
-      "Ordered: " + item.quantity_ordered +
-      " · Already received: " + item.quantity_received +
-      " · Remaining: " + item.remaining +
-      " · Unit cost: " + money(item.unit_cost) +
-      (item.product?.base_unit ? " / " + item.product.base_unit : "");
+      "Ordered quantity: " + item.quantity_ordered +
+      " " + unit +
+      " | Previously received: " + item.quantity_received +
+      " " + unit +
+      " | Remaining quantity: " + item.remaining +
+      " " + unit +
+      " | Unit cost: " + money(item.unit_cost);
 
     const label = document.createElement("label");
-    label.textContent = "Quantity received now";
+    label.textContent =
+      "Quantity physically received today (" + unit + ")";
+
+    label.style.display = "block";
+    label.style.marginTop = "12px";
 
     const input = document.createElement("input");
     input.type = "number";
     input.min = "0";
-    input.max = String(item.remaining);
+    input.max = String(Math.max(0, item.remaining));
     input.step = "0.001";
-    input.placeholder = "Enter received quantity";
+    input.placeholder = "Enter actual received quantity";
+
     input.dataset.orderItemId = item.id;
     input.dataset.remaining = String(item.remaining);
-    input.style.marginTop = "7px";
+    input.dataset.unitCost = String(item.unit_cost);
 
-    card.append(name, details, label, input);
+    input.disabled = item.remaining <= 0;
+
+    input.addEventListener("input", updateGoodsReceivedSummary);
+
+    const lineCost = document.createElement("small");
+    lineCost.className = "gr-line-cost";
+    lineCost.style.display = "block";
+    lineCost.style.marginTop = "8px";
+    lineCost.textContent = "Received cost: " + money(0);
+
+    card.append(name, details, label, input, lineCost);
     container.appendChild(card);
   });
 
-  $("goodsReceivedSubmitBtn").disabled = false;
+  $("goodsReceivedSubmitBtn").disabled =
+    !goodsReceivedOrderItems.some(item => item.remaining > 0);
+
+  updateGoodsReceivedSummary();
 }
 
 async function submitGoodsReceived() {
