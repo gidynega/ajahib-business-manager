@@ -1258,13 +1258,7 @@
     <h2>1. Order details / Odeeffannoo ajajaa</h2>
 
     <div class="customer-form-grid">
-      <div class="field">
-        <label for="poSupplier">Supplier / Dhiyeessaa</label>
-        <select id="poSupplier">
-          <option value="">Loading suppliers...</option>
-        </select>
-      </div>
-
+     
       <div class="field">
         <label for="poDestination">Destination / Bakka geejjibaa</label>
         <select id="poDestination">
@@ -3047,19 +3041,11 @@ function setPurchaseOrderStatus(message, type = "") {
 async function loadPurchaseOrderOptions() {
   if (!organizationId || !currentBranchId) return;
 
-  const supplierSelect = $("poSupplier");
   const destinationSelect = $("poDestination");
 
   try {
-    const [suppliersResult, productsResult, locationsResult] =
+    const [productsResult, locationsResult] =
       await Promise.all([
-        supabaseClient
-          .from("suppliers")
-          .select("id, supplier_name")
-          .eq("organization_id", organizationId)
-          .eq("is_active", true)
-          .order("supplier_name"),
-
         supabaseClient
           .from("products")
           .select("id, product_name, base_unit")
@@ -3075,23 +3061,11 @@ async function loadPurchaseOrderOptions() {
           .eq("branch_id", currentBranchId)
       ]);
 
-    if (suppliersResult.error) throw suppliersResult.error;
     if (productsResult.error) throw productsResult.error;
     if (locationsResult.error) throw locationsResult.error;
 
-    purchaseOrderSuppliers = suppliersResult.data || [];
     purchaseOrderProducts = productsResult.data || [];
     purchaseOrderLocations = locationsResult.data || [];
-
-    supplierSelect.replaceChildren(
-      new Option("Select supplier / Dhiyeessaa filadhu", "")
-    );
-
-    purchaseOrderSuppliers.forEach(supplier => {
-      supplierSelect.add(
-        new Option(supplier.supplier_name, supplier.id)
-      );
-    });
 
     destinationSelect.replaceChildren(
       new Option("Select destination / Bakka filadhu", "")
@@ -3115,7 +3089,7 @@ async function loadPurchaseOrderOptions() {
   } catch (error) {
     console.error("Purchase order options error:", error);
     setPurchaseOrderStatus(
-      "Could not load suppliers, products or locations: " +
+      "Could not load products or locations: " +
       (error.message || "Unknown error"),
       "error"
     );
@@ -3747,14 +3721,13 @@ $("goodsReceivedSubmitBtn").addEventListener("click", submitGoodsReceived);
 
 
 async function savePurchaseOrderDraft() {
-  const supplierId = $("poSupplier").value;
   const destinationId = $("poDestination").value;
   const orderDate = $("poDate").value;
   const notes = $("poNotes").value.trim();
 
-  if (!supplierId || !destinationId || !orderDate) {
+  if (!destinationId || !orderDate) {
     setPurchaseOrderStatus(
-      "Select supplier, destination and order date.",
+      "Select destination and order date.",
       "error"
     );
     return;
@@ -3810,7 +3783,7 @@ async function savePurchaseOrderDraft() {
       {
         p_organization_id: organizationId,
         p_destination_location_id: destinationId,
-        p_supplier_id: supplierId,
+        p_supplier_id: null,
         p_order_date: orderDate,
         p_items: items,
         p_notes: notes || null
