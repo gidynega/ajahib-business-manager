@@ -1,12 +1,9 @@
 
 import { useState } from "react";
 
-import { useAuth } from "../contexts/AuthContext.jsx";
-
 import ModuleWorkspace from "./ModuleWorkspace.jsx";
 import GoodsReceivedPage from "./GoodsReceivedPage.jsx";
 import ProductRegistrationPage from "./ProductRegistrationPage.jsx";
-import CentralSupplyDashboard from "./CentralSupplyDashboard.jsx";
 
 const modules = [
   {
@@ -66,8 +63,6 @@ const modules = [
 ];
 
 function Dashboard({ branch, organization }) {
-  const { isOwner } = useAuth();
-
   const [selectedModule, setSelectedModule] = useState(null);
 
   if (selectedModule?.title === "Goods Received") {
@@ -87,18 +82,6 @@ function Dashboard({ branch, organization }) {
         organizationId={organization.id}
         branchId={branch.id}
         branchName={branch.branch_name}
-        onBack={() => setSelectedModule(null)}
-      />
-    );
-  }
-
-  if (selectedModule?.title === "Central Supply") {
-    if (!isOwner) {
-      return null;
-    }
-
-    return (
-      <CentralSupplyDashboard
         onBack={() => setSelectedModule(null)}
       />
     );
@@ -151,34 +134,6 @@ function Dashboard({ branch, organization }) {
             </span>
           </button>
         ))}
-
-        {isOwner && (
-          <button
-            type="button"
-            className="module-card"
-            onClick={() =>
-              setSelectedModule({ title: "Central Supply" })
-            }
-          >
-            <div className="module-icon">
-              🏬
-            </div>
-
-            <h3>Central Supply</h3>
-
-            <span className="module-translation">
-              Kuusaa Giddugaleessaa
-            </span>
-
-            <p>
-              Manage central purchasing and supply.
-            </p>
-
-            <span className="module-action">
-              Open workspace →
-            </span>
-          </button>
-        )}
       </div>
     </div>
   );
