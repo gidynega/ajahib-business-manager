@@ -435,6 +435,45 @@
   font-size: 13px;
   font-weight: bold;
 }
+
+/* COMPACT SQUARE BRANCH CARDS */
+.branch-module-grid .branch-module {
+  aspect-ratio: 1 / 1;
+  min-height: 0;
+  height: auto;
+  padding: 12px;
+  gap: 4px;
+  justify-content: space-between;
+  border-radius: 17px;
+}
+
+.branch-module-grid .module-icon {
+  font-size: 27px;
+  margin: 0;
+}
+
+.branch-module-grid .branch-module strong {
+  font-size: 12.5px;
+  line-height: 1.2;
+  margin: 2px 0;
+}
+
+.branch-module-grid .branch-module small {
+  font-size: 9.5px;
+  line-height: 1.3;
+  margin-top: 4px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.branch-module-grid .branch-module::after {
+  margin-top: 6px;
+  padding: 6px 11px;
+  font-size: 11px;
+  align-self: flex-start;
+}
 /* OWNER BRANCH OPENING CARDS */
 .owner-branch-card {
   position: relative;
