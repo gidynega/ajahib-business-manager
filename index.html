@@ -2702,8 +2702,11 @@ async function loadOwnerBranches() {
     openBranch(branch.id, branch.branch_name);
   });
 
-  list.appendChild(card);
+    list.appendChild(card);
 });
+}
+
+async function openBranch(branchId, branchName) {
 
 async function openBranch(branchId, branchName) {
   if (!isOrganizationOwner) {
