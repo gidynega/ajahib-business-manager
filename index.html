@@ -345,6 +345,77 @@
     .module-card strong { display: block; margin: 11px 0 5px; font-size: 13px; }
     .module-card small { color: var(--muted); font-size: 10px; }
 
+/* OWNER BRANCH OPENING CARDS */
+.owner-branch-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 245px;
+  padding: 22px;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid rgba(129, 135, 255, .55);
+  color: #fff;
+  text-align: left;
+  background:
+    linear-gradient(135deg, rgba(11, 11, 24, .88), rgba(36, 28, 85, .72)),
+    linear-gradient(45deg, #182b65, #512b83, #075d70);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .28);
+  transition: transform .2s ease, border-color .2s ease;
+}
+
+.owner-branch-card:nth-child(2) {
+  background: linear-gradient(135deg, #101c43, #174b68, #17172b);
+}
+
+.owner-branch-card:nth-child(3) {
+  background: linear-gradient(135deg, #30194d, #182c61, #101b2b);
+}
+
+.owner-branch-card:nth-child(4) {
+  background: linear-gradient(135deg, #123c45, #20265b, #17172b);
+}
+
+.owner-branch-card:nth-child(5) {
+  background: linear-gradient(135deg, #43234f, #153c62, #101b2b);
+}
+
+.owner-branch-card:hover {
+  transform: translateY(-4px);
+  border-color: #65eee4;
+}
+
+.owner-branch-icon {
+  font-size: 38px;
+  margin-bottom: 22px;
+}
+
+.owner-branch-card strong {
+  display: block;
+  font-size: 21px;
+  margin-bottom: 8px;
+}
+
+.owner-branch-card small {
+  color: #c7d2fe;
+  font-size: 12px;
+}
+
+.owner-branch-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
+  padding: 13px 22px;
+  border-radius: 12px;
+  background: linear-gradient(120deg, #7137e8, #2864e8);
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+}
     .customer-layout {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(270px, .85fr);
