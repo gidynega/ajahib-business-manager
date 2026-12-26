@@ -2672,33 +2672,39 @@ async function loadOwnerBranches() {
 
   list.innerHTML = "";
 
-  data.forEach(branch => {
-    const card = document.createElement("button");
-    card.type = "button";
-    card.className = "module-card";
+ data.forEach(branch => {
+  const card = document.createElement("button");
+  card.type = "button";
+  card.className = "owner-branch-card";
 
-    const icon = document.createElement("span");
-    icon.className = "module-icon";
-    icon.textContent = "🏢";
+  const content = document.createElement("div");
 
-    const name = document.createElement("strong");
-    name.textContent = branch.branch_name;
+  const icon = document.createElement("div");
+  icon.className = "owner-branch-icon";
+  icon.textContent = "🏢";
 
-    const details = document.createElement("small");
-    details.textContent =
-      branch.branch_code + " · Open branch workspace";
+  const name = document.createElement("strong");
+  name.textContent = branch.branch_name;
 
-    card.append(icon, name, details);
+  const details = document.createElement("small");
+  details.textContent =
+    branch.branch_code + " · Business Workspace";
 
-    card.addEventListener("click", () => {
-      openBranch(branch.id, branch.branch_name);
-    });
+  content.append(icon, name, details);
 
-    list.appendChild(card);
+  const open = document.createElement("span");
+  open.className = "owner-branch-open";
+  open.textContent = "Open →";
+
+  card.append(content, open);
+
+  card.addEventListener("click", () => {
+    openBranch(branch.id, branch.branch_name);
   });
-}
 
-  
+  list.appendChild(card);
+});
+
 async function openBranch(branchId, branchName) {
   if (!isOrganizationOwner) {
     alert("Only the organization owner can use this action.");
