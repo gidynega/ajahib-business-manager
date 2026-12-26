@@ -345,6 +345,84 @@
     .module-card strong { display: block; margin: 11px 0 5px; font-size: 13px; }
     .module-card small { color: var(--muted); font-size: 10px; }
 
+/* BRANCH DASHBOARD OPENING CARDS */
+.branch-module-grid .branch-module {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 235px;
+  padding: 22px;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid rgba(129, 135, 255, .55);
+  color: #fff;
+  text-align: left;
+  background: linear-gradient(135deg, #182b65, #512b83, #075d70);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .28);
+  cursor: pointer;
+  transition: transform .2s ease, border-color .2s ease;
+}
+
+.branch-module-grid .branch-module:nth-child(2) {
+  background: linear-gradient(135deg, #101c43, #174b68, #17172b);
+}
+
+.branch-module-grid .branch-module:nth-child(3) {
+  background: linear-gradient(135deg, #30194d, #182c61, #101b2b);
+}
+
+.branch-module-grid .branch-module:nth-child(4) {
+  background: linear-gradient(135deg, #123c45, #20265b, #17172b);
+}
+
+.branch-module-grid .branch-module:nth-child(5) {
+  background: linear-gradient(135deg, #43234f, #153c62, #101b2b);
+}
+
+.branch-module-grid .branch-module:nth-child(6) {
+  background: linear-gradient(135deg, #183c62, #35245f, #101b2b);
+}
+
+.branch-module-grid .branch-module:nth-child(7) {
+  background: linear-gradient(135deg, #164b50, #25316c, #17172b);
+}
+
+.branch-module-grid .branch-module:nth-child(8) {
+  background: linear-gradient(135deg, #512b55, #1c3865, #101b2b);
+}
+
+.branch-module-grid .branch-module:nth-child(9) {
+  background: linear-gradient(135deg, #183d50, #49306c, #101b2b);
+}
+
+.branch-module-grid .branch-module:hover {
+  transform: translateY(-4px);
+  border-color: #65eee4;
+}
+
+.branch-module-grid .module-icon {
+  font-size: 38px;
+  margin-bottom: 18px;
+}
+
+.branch-module-grid .branch-module strong {
+  display: block;
+  font-size: 17px;
+  margin: 5px 0;
+  color: #fff;
+}
+
+.branch-module-grid .branch-module small {
+  display: block;
+  color: #c7d2fe;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 12px;
+}
+
 /* OWNER BRANCH OPENING CARDS */
 .owner-branch-card {
   position: relative;
