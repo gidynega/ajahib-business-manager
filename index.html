@@ -2217,7 +2217,16 @@ centralSupply: [
 };
 
     
-function showPage(page) {
+function showPage(page, fromHistory = false) {
+
+  if (!fromHistory) {
+    history.pushState({
+      abm: true,
+      page: page,
+      branchId: currentBranchId,
+      branchName: currentBranchName
+    }, "", "#" + page);
+  }
   document.querySelectorAll(".page").forEach(el => {
     el.classList.add("hidden");
   });
@@ -2316,6 +2325,22 @@ function showPage(page) {
   }
 }
 
+// MOBILE AND BROWSER BACK/FORWARD NAVIGATION
+window.addEventListener("popstate", function(event) {
+  const state = event.state;
+
+  if (!state || state.abm !== true) return;
+
+  currentBranchId = state.branchId || null;
+  currentBranchName = state.branchName || null;
+
+  $("backToOwnerBranchesBtn").classList.toggle(
+    "hidden",
+    !(isOrganizationOwner && currentBranchId)
+  );
+
+  showPage(state.page, true);
+});
     document.querySelectorAll("[data-page]").forEach(btn => {
 
       btn.addEventListener("click", () => {
